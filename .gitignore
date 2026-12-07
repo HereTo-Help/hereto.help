@@ -1,5 +1,10 @@
 node_modules/
 dist/
+api/dist/
+api/local.settings.json
+.contact-data/
+infra/*.json
+infra/*.local.bicepparam
 tmp/
 *.local
 *.log

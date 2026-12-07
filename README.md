@@ -12,14 +12,15 @@ Die einzige Textquelle ist `public/governance/statuten.de.json`. Die Website lie
 
 Rechtsgrundlagen: [ZGB, Art. 60–79](https://www.fedlex.admin.ch/eli/cc/24/233_245_233/de) und [Luzerner Steuerbuch](https://steuerbuch.lu.ch/band2/unternehmenssteuerrecht/steuerbefreiung_juristischer_personen). Die Gründungsfassung sollte vor ihrer Annahme schweizerisch rechtlich geprüft werden; eine automatisch bestätigte Rechtsgültigkeit oder Steuerbefreiung wird nicht behauptet.
 
-A static, responsive German/English React website based on `here-to-help-website-konzept.pdf`. Built with TypeScript, Vite, Radix Themes, i18next, react-i18next and Lucide icons. Editorial AI-generated photography and the Inter font are bundled locally. No external image services, remote fonts, analytics, cookies, database or browser storage.
+A responsive German/English React website with a static frontend and an optional Azure contact-agent backend, based on `here-to-help-website-konzept.pdf`. Built with TypeScript, Vite, Radix Themes, i18next, react-i18next and Lucide icons. Editorial AI-generated photography and the Inter font are bundled locally. No external image services, remote fonts, analytics or cookies. The explicitly started contact chat uses server-side persistence and local IndexedDB for pending messages and resume access.
 
 ## Development
 
-Use Node.js 22.13+, 24.x or 26+.
+Use Node.js 24.x for the website and contact API.
 
 ```sh
 npm install
+npm ci --prefix api
 npm run dev
 ```
 
@@ -58,15 +59,21 @@ The main navigation has four entries: services, projects & references, participa
 - `src/locales/{de,en}/images.json`: photographic image descriptions and crop positions. Local WebP files and image provenance are in `public/images/`.
 - `src/locales/{de,en}/site.json`: navigation, commissioned services, principles, process, participation options and contact address. `budgetSteps` supplies the four-step approach for early-stage organisations on the services and working-method pages: understand the need, discuss the budget, maximise practical value and optionally involve the network for additional funding or voluntary contributions. Shared presentation lives in `BudgetApproach`; headings and labels live in `ui.json`.
 
-`src/services/content.ts` is the only entry point for content. Replace this boundary with a typed API repository if a backend is needed later; the current app intentionally has no backend. JSON is bundled at build time: rebuild after changing it. A future asynchronous data source will also require loading/error state in the consumers.
+`src/services/content.ts` is the only entry point for content. Editorial content remains local; the contact-agent API is a separate boundary and does not replace the content service. JSON is bundled at build time: rebuild after changing it. A future asynchronous data source will also require loading/error state in the consumers.
 
-## Contact without storage
+## Contact agent and Azure infrastructure
 
-The concept does not supply a verified email address, so `contactEmail` is empty. The contact page explains this and lets visitors prepare and copy a draft. Set the same verified address in both languages' `site.json` files to enable opening the draft in the visitor's mail application. The visitor sends it themselves. No form submissions are claimed, sent to a server or persisted. Clipboard copying requires HTTPS or localhost.
+The contact page uses a conversational interface rather than a contact form. A separately deployed Azure Function App saves each message before AI processing, creates a lead once interest, name and email are known, and forwards full transcripts to the configured operator inbox. Subsequent messages remain on the same enquiry. A queue worker and recovery timer continue without an open browser. Incomplete conversations are also forwarded after a delay. IndexedDB stores pending operations with stable IDs and a local resume token.
+
+The public build remains inactive unless the GitHub Actions variable `CONTACT_API_URL` (Vite: `VITE_CONTACT_API_URL`) points to a configured service. No API keys belong in Vite variables. The backend requires the existing OpenAI API, Cosmos DB, Azure Storage and Azure Communication Services email settings. No cloud deployment or real email send is performed by installing or building this repository.
+
+Start a labelled local demonstration with `npm ci --prefix api`, `npm run dev --prefix api` and the usual `npm run dev` in another terminal. It uses synthetic test data and a local SQLite file, scripted replies and text-file exports instead of external services.
+
+See [the German deployment guide](docs/contact-agent-azure.de.md), [Bicep](infra/main.bicep) and [example parameters](infra/main.example.bicepparam). The guide distinguishes infrastructure provisioning, application deployment and activation. User-confirmed intent authorises this contact-chat storage exception to the earlier static-only implementation instructions. The statutes remain unchanged.
 
 ## Languages
 
-The header's DE/EN switch changes the language in place, preserving the current route, active project filter and unsent contact form. German is the default and fallback. Language is part of the URL (`/en/arbeitsweise/` or `/arbeitsweise/`), so shared links and refreshes retain it without cookies or browser storage. Old hash links and language query parameters are migrated in the browser. Browser Back/Forward restores language changes.
+The header's DE/EN switch changes the language in place, preserving the current route, active project filter and contact chat. German is the default and fallback. Language is part of the URL (`/en/arbeitsweise/` or `/arbeitsweise/`), so shared links and refreshes retain it without cookies or language storage. Old hash links and language query parameters are migrated in the browser. Browser Back/Forward restores language changes.
 
 Both languages are bundled with the static app: no runtime translation API or server is needed. The `ui` namespace holds interface translations; `content` holds editorial JSON. The translation keys are typed, and tests verify the same keys, interpolation placeholders, stable routes, project IDs and contact topic IDs in each language. Project counts use i18next plural forms.
 

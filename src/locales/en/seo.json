@@ -29,8 +29,8 @@
       "description": "Connecting people, expertise and social initiatives. Learn about the motivation, principles and development of Here to Help. Association formation is being prepared."
     },
     "/kontakt": {
-      "title": "Contact and message drafts",
-      "description": "Describe your initiative or interest in contributing. A contact address is still pending; this website only prepares a message draft for you to copy."
+      "title": "Agent chat and contact enquiries",
+      "description": "Discuss your needs in the contact chat. Conversations are stored after starting; your interest, name and email enable an automatically saved enquiry."
     },
     "/statuten": {
       "title": "Draft statutes in German",
@@ -38,7 +38,7 @@
     },
     "/datenschutz": {
       "title": "Privacy and transparency",
-      "description": "Information about local message drafts, AI-generated images and privacy. No analytics, cookies or persistent application storage. Operator details are still pending."
+      "description": "Information about contact chat, local resume data, server-side conversation storage and OpenAI processing. No analytics or cookies."
     }
   }
 }

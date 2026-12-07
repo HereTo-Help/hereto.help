@@ -1,0 +1,7 @@
+node_modules/
+src/
+local.settings.json
+tsconfig.json
+*.test.*
+.env*
+.contact-data/

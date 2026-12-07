@@ -29,8 +29,8 @@
       "description": "Menschen, Fachwissen und soziale Vorhaben zusammenbringen. Erfahre mehr über die Motivation, Grundsätze und den Aufbau von Here to Help. Die Vereinsgründung wird vorbereitet."
     },
     "/kontakt": {
-      "title": "Kontakt und Nachrichtenentwurf",
-      "description": "Ein Vorhaben besprechen oder Interesse an der Mitarbeit formulieren. Die Kontaktadresse steht noch aus; diese Website erstellt nur einen kopierbaren Nachrichtenentwurf."
+      "title": "Agent-Chat und Kontaktanfrage",
+      "description": "Besprich dein Anliegen im Kontaktchat. Nach dem Start werden Gespräche gespeichert; Interesse, Name und E-Mail ermöglichen eine automatisch gesicherte Anfrage."
     },
     "/statuten": {
       "title": "Statutenentwurf auf Deutsch",
@@ -38,7 +38,7 @@
     },
     "/datenschutz": {
       "title": "Datenschutz und Transparenz",
-      "description": "Informationen zu lokalen Formularentwürfen, KI-generierten Bildern und Datenschutz. Keine Analytics, Cookies oder dauerhafte Anwendungsspeicherung. Betreiberangaben stehen noch aus."
+      "description": "Informationen zu Kontaktchat, lokaler Wiederaufnahme, serverseitig gespeicherten Dialogen und OpenAI-Verarbeitung. Keine Analytics oder Cookies."
     }
   }
 }

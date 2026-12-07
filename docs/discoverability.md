@@ -3,12 +3,12 @@
 ## What the site provides
 
 - Thirty public German and English HTML pages, generated from the same React components and JSON used by visitors. Text, headings and links are available without JavaScript. German lives at the domain root and English under /en/.
-- Stable page URLs, individual titles and descriptions, self-canonical links and reciprocal de-CH/en/x-default language annotations. Query parameters used for contact drafts are excluded from canonical URLs.
+- Stable page URLs, individual titles and descriptions, self-canonical links and reciprocal de-CH/en/x-default language annotations. Query parameters used for contact topics are excluded from canonical URLs.
 - Open Graph and Twitter large-image cards with local 1200 × 630 JPEG exports. These are crops of the documented AI-generated editorial images, not documentary photographs. No social accounts or handles are invented.
 - WebSite and WebPage JSON-LD. Project pages describe a CreativeWork with its real project status and notice, rather than claiming a released product, offer, rating, partnership or nonprofit certification.
 - Generated sitemap.xml, permissive robots.txt, and a noindex 404.html. On GitHub Pages, missing URLs receive the host's HTTP 404. Hosts must serve the generated static files and return HTTP 404 for unknown pages; do not rewrite every path to a 200-status homepage.
 - An optional llms.txt index, llms-full.txt and German/English Markdown and JSON exports under /content/. These derive from the published content and preserve legal, funding, contact and project caveats. They are convenience formats, not a requirement or promise of AI indexing. The German statutes stay a draft and are linked in their original language.
-- Legacy #/ links still migrate to clean paths in JavaScript, including language and contact topics. Navigation remains in the app; language changes retain filters and unsent drafts. No analytics, cookies, backend or persistent browser storage were added.
+- Legacy #/ links still migrate to clean paths in JavaScript, including language and contact topics. Navigation remains in the app; language changes retain filters and unsent drafts. Navigation remains free of analytics and cookies. The separately configured contact chat is an explicit exception for server persistence and local resume storage; see `contact-agent-azure.de.md`.
 
 ## Domain and hosting
 
@@ -44,7 +44,7 @@ Plausible is a candidate, not a selected or purchased service. Its documentation
 
 Use stable, non-personal campaign labels when sharing external links, for example `https://hereto.help/projekte/family-butler/?utm_source=linkedin&utm_medium=social&utm_campaign=family-butler-partner`. Do not put names, email addresses, family information or unique recipient identifiers in URLs. Internal navigation links should not receive acquisition campaign tags. Referrers can be omitted by browsers and messaging apps; direct/unknown traffic is not proof that somebody typed the address. Blocking and filtering can also reduce counts.
 
-Before implementation, choose a provider, clarify its costs and account ownership, settle data-processing and retention settings, and update the privacy text and the repository's no-analytics instruction to reflect the agreed scope. This is an implementation prerequisite, not a claim about legal consent requirements. For client-side navigation, verify one pageview per route change, including language changes, and exclude local development. Keep contact form contents and arbitrary query parameters out of events. A later click event may count interest in the sponsorship or development contact link, but the current draft-only form provides no confirmed enquiry or conversion.
+Before implementation, choose a provider, clarify its costs and account ownership, settle data-processing and retention settings, and update the privacy text and the repository's no-analytics instruction to reflect the agreed scope. This is an implementation prerequisite, not a claim about legal consent requirements. For client-side navigation, verify one pageview per route change, including language changes, and exclude local development. Keep contact form contents and arbitrary query parameters out of events. A later click event may count interest in the sponsorship or development contact link, but a click alone is not a confirmed enquiry. Contact data and chat contents must never enter analytics events.
 
 ## Validation
 
