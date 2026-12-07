@@ -7,7 +7,7 @@ import {
   type ContactMailer,
 } from './core.js';
 import { LocalStore } from './local-store.js';
-import { emailTranscript } from './mailer.js';
+import { contactEmail } from './email-template.js';
 import { handleContactRequest } from './http.js';
 
 const directory = resolve('../tmp/contact-demo');
@@ -57,7 +57,9 @@ const agent: ContactAgent = {
 const mailer: ContactMailer = {
   send: async (doc) => {
     // Never sends mail. A clearly labelled local demo exports synthetic transcripts.
-    writeFileSync(resolve(directory, `${doc.id}.txt`), emailTranscript(doc));
+    const email = contactEmail(doc);
+    writeFileSync(resolve(directory, `${doc.id}.txt`), email.plainText);
+    writeFileSync(resolve(directory, `${doc.id}.html`), email.html);
   },
 };
 const service = new ContactService(store, agent, mailer, async (id) => {

@@ -176,7 +176,7 @@ npm run dev --prefix api
 npm run dev
 ```
 
-Der ausdrücklich markierte lokale Testchat verwendet SQLite unter `tmp/contact-demo`, regelbasierte Testantworten und lokale Textdateien statt Versand. Er wird nur an `127.0.0.1` gebunden und ist keine produktive KI-Demo. Verwende ausschliesslich synthetische Namen und `.test`-Adressen.
+Der ausdrücklich markierte lokale Testchat verwendet SQLite unter `tmp/contact-demo`, regelbasierte Testantworten und lokale HTML- und Textdateien statt Versand. Er wird nur an `127.0.0.1` gebunden und ist keine produktive KI-Demo. Verwende ausschliesslich synthetische Namen und `.test`-Adressen.
 
 ## Technische Quellen
 
@@ -187,3 +187,22 @@ Der ausdrücklich markierte lokale Testchat verwendet SQLite unter `tmp/contact-
 - [ACS-E-Mail-Domain als Bicep-Ressource](https://learn.microsoft.com/en-us/azure/templates/microsoft.communication/2023-03-31/emailservices/domains)
 - [OpenAI Structured Outputs](https://developers.openai.com/api/docs/guides/structured-outputs)
 - [Browsergrenzen bei Deferred Fetch / keepalive](https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Deferred_Fetch)
+
+## E-Mail-Vorlage
+
+`api/src/email-template.ts` erstellt HTML und eine gleichwertige Textfassung für jede Benachrichtigung. Texte liegen in `api/src/email-template-copy.json` (Deutsch/Englisch); die Sprache folgt dem Dialog. Der Versand in `api/src/mailer.ts` übergibt beide Fassungen an Azure Communication Services.
+
+Die Vorlage zeigt Kontaktdaten, Status, weitere Angaben, den vollständigen chronologischen Dialog und den Verlauf der erfassten Angaben. Interne Referenz und Versionsstand stehen im Fussbereich. Zeitangaben werden in Europe/Zurich dargestellt. Die bestehende Antwortadresse bleibt erhalten.
+
+Inline-Styles, Tabellen und Systemschriften dienen der E-Mail-Darstellung. Es werden keine externen Bilder, Webfonts, Trackingelemente oder Skripte geladen. Alle dynamischen Inhalte werden HTML-escaped und nicht als Links oder HTML interpretiert. Die Darstellung im Browser ersetzt keinen Test in einem konkreten Mailprogramm.
+
+Für eine lokale Vorschau `npm run dev --prefix api` starten, den lokalen Chat mit synthetischen Angaben verwenden und `tmp/contact-demo/<Dialog-ID>.html` beziehungsweise `.txt` öffnen. Dabei werden keine E-Mails versandt. Für die produktive Aktivierung ist ein erneutes Backend-Deployment nötig; das vollständige kompilierte Verzeichnis samt JSON-Dateien aus `api/dist` muss im Deployment-Paket enthalten sein.
+
+Eine reproduzierbare Vorschau ohne laufenden Chat erzeugst du mit:
+
+```powershell
+npm run build --prefix api
+node scripts/preview-contact-email.mjs
+```
+
+Die ausschliesslich synthetischen Beispiele liegen danach unter `tmp/contact-email-preview/de.html` und `en.html`, jeweils mit `.txt`-Alternative. Das Skript versendet nichts. Die Dialogtexte bleiben beim Sprachwechsel unverändert; die Vorlagenbeschriftungen wechseln die Sprache.
