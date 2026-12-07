@@ -10,7 +10,7 @@ Am 7. Dezember 2026 wurde die Infrastruktur auf ausdrücklichen Auftrag in der p
 
 Anschliessend wurde auch das Backendpaket bereitgestellt. Azure hat die HTTP-Funktion `contact`, den Queue-Worker `contactWorker` und den Wiederherstellungslauf `recoverContactWork` indexiert. Der Live-Endpunkt `/api/contact/config` antwortet mit HTTP 200, `Cache-Control: no-store`, dem erlaubten Origin `https://hereto.help` und `available: false`. Die öffentliche GitHub-Actions-Variable `CONTACT_API_URL` ist vorbereitet; die Website bleibt auf GitHub Pages.
 
-Der Kontaktchat ist noch nicht öffentlich freigegeben. OpenAI-Schlüssel und Modell sind noch leer, `CONTACT_ENABLED` bleibt `false`. Es wurden keine echten KI-Aufrufe oder E-Mails ausgelöst. Live-Dialogtest und Aktivierung folgen nach der sicheren Konfiguration in Azure; vor Veröffentlichung sind ausserdem die öffentlichen Betreiber- und Kontaktangaben auf der Transparenzseite zu vervollständigen.
+Vor dem Live-Test wurden OpenAI-Schlüssel und Modell direkt in Azure konfiguriert; die Prüfung bestätigte nur, dass beide Werte vorhanden sind, ohne den Schlüssel auszugeben. Die vom Betreiber ausdrücklich bestätigten öffentlichen Angaben stehen auf der deutschen und englischen Transparenzseite. Die Weiterleitungsadresse wird dort nicht veröffentlicht. Die Website wird zunächst mit `CONTACT_ENABLED=false` bereitgestellt. Erst nach Kontrolle der veröffentlichten Betreiberangaben folgen Aktivierung und Live-Dialogtest; bis dahin bleiben öffentliche Chat-Anfragen gesperrt.
 
 ## Enthaltene Infrastruktur
 
