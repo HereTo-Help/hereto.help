@@ -76,6 +76,7 @@ function setup(enqueue: (id: string) => Promise<void> = async () => {}) {
     message,
     sent,
     mailer,
+    now: () => clock,
     tick: (ms: number) => {
       clock += ms;
     },
@@ -88,12 +89,7 @@ describe('durable contact lifecycle', () => {
     await test.start();
     await test.message('Ich suche Beratung. Alex Beispiel, alex@example.test');
     await test.service.process(test.id);
-    await test.service.operate(test.id, test.token, {
-      id: randomUUID(),
-      kind: 'submit',
-      text: '',
-      language: 'de',
-    });
+    test.tick(31_000);
     let snapshotRevision = 0;
     const delivering = new ContactService(
       test.store,
@@ -105,10 +101,12 @@ describe('durable contact lifecycle', () => {
         },
       },
       async () => {},
+      test.now,
     );
     await delivering.process(test.id);
     const stored = (await test.store.read(test.id))!;
     expect(stored.delivery.acceptedRevision).toBe(snapshotRevision);
+    expect(snapshotRevision).toBeGreaterThan(0);
     expect(stored.revision).toBeGreaterThan(snapshotRevision);
     expect((await test.service.read(test.id, test.token)).lead?.delivery).toBe(
       'queued',
@@ -179,7 +177,7 @@ describe('durable contact lifecycle', () => {
     expect(view.messages).toHaveLength(3);
   });
 
-  it('deduplicates retransmissions and appends further dialogue to an already submitted lead', async () => {
+  it('deduplicates accepted operations but rejects new messages after submission, including after restart', async () => {
     const test = setup();
     await test.start();
     const op = randomUUID();
@@ -203,18 +201,61 @@ describe('durable contact lifecycle', () => {
     });
     await test.service.process(test.id);
     expect(test.sent).toHaveLength(1);
-    const captured = (await test.store.read(test.id))!.capturedAt;
+    const before = (await test.store.read(test.id))!;
     await test.message(
-      'Zusätzlich brauchen wir eine einfachere Terminplanung.',
+      'Ich suche Beratung. Alex Beispiel, alex@example.test',
+      op,
     );
+    const restarted = new ContactService(
+      test.store,
+      agent,
+      test.mailer,
+      async () => {},
+    );
+    await expect(
+      restarted.operate(test.id, test.token, {
+        id: randomUUID(),
+        kind: 'message',
+        text: 'Not accepted after closing',
+        language: 'en',
+      }),
+    ).rejects.toMatchObject({ status: 409, code: 'conversationClosed' });
+    await test.service.operate(test.id, test.token, {
+      id: randomUUID(),
+      kind: 'submit',
+      text: '',
+      language: 'de',
+    });
+    const after = (await test.store.read(test.id))!;
+    expect(after.messages).toEqual(before.messages);
+    expect(after.revision).toBe(before.revision);
+    expect(after.submittedAt).toBe(before.submittedAt);
+  });
+
+  it('preserves a message accepted before submission and finishes it without another question', async () => {
+    const test = setup();
+    await test.start();
+    await test.message('Ich suche Beratung. Alex Beispiel, alex@example.test');
     await test.service.process(test.id);
-    test.tick(61_000);
+    await test.message('Vor dem Absenden angenommene Ergänzung.');
+    await test.service.operate(test.id, test.token, {
+      id: randomUUID(),
+      kind: 'submit',
+      text: '',
+      language: 'de',
+    });
     await test.service.process(test.id);
+    const view = await test.service.read(test.id, test.token);
     expect(
-      test.sent.at(-1)!.messages.some((m) => m.text.includes('Zusätzlich')),
+      view.messages.some(
+        (message) => message.text === 'Vor dem Absenden angenommene Ergänzung.',
+      ),
     ).toBe(true);
-    expect((await test.store.read(test.id))!.capturedAt).toBe(captured);
-    expect((await test.store.read(test.id))!.submittedAt).toBeTruthy();
+    expect(view.processing).toBe(false);
+    expect(view.messages.at(-1)!.text).not.toContain('?');
+    expect(test.sent.at(-1)!.messages).toEqual(
+      (await test.store.read(test.id))!.messages,
+    );
   });
 
   it('forwards incomplete abandoned conversations and never depends on unload', async () => {
@@ -250,6 +291,7 @@ describe('durable contact lifecycle', () => {
     await test.start();
     await test.message('Ich suche Beratung. Alex Beispiel, alex@example.test');
     await test.service.process(test.id);
+    await test.message('Noch eine Ergänzung.');
     const failed = new ContactService(
       test.store,
       agent,
@@ -268,8 +310,6 @@ describe('durable contact lifecycle', () => {
     });
     await failed.process(test.id);
     expect((await test.store.read(test.id))!.delivery.acceptedRevision).toBe(0);
-    await test.message('Noch eine Ergänzung.');
-    await test.service.process(test.id);
     test.tick(3_700_000);
     await test.service.process(test.id);
     expect(

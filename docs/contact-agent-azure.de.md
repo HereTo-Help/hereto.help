@@ -136,7 +136,7 @@ Zum kontrollierten Testen die API auf eine Testumgebung oder vorübergehend auf 
 1. Ohne Pflichtangaben darf «Anfrage abschicken» noch nicht erscheinen.
 2. Interesse, Name und eine Testadresse eingeben; der Lead muss ohne Abschicken entstehen.
 3. Browser nach einer bestätigten Nachricht schliessen; Verarbeitung und Versand müssen weiterlaufen.
-4. Absenden und danach weitererzählen; dieselbe ID muss den vollständigen Dialog enthalten.
+4. Absenden: Eingabefeld und Sendeschaltfläche müssen sofort gesperrt sein, auch nach Reload. Neue API-Nachrichten müssen mit `409 conversationClosed` abgewiesen werden. Bereits vorher angenommene Nachrichten und deren Verarbeitung bleiben erhalten.
 5. Einen unterbrochenen Versand simulieren und Wiederholung sowie den unveränderten Dialog prüfen.
 6. Empfänger, Spamordner und die vollständige, zeitlich sortierte E-Mail prüfen. Der Providerstatus «Succeeded» ist keine Lesebestätigung des Postfachs.
 
@@ -146,7 +146,7 @@ Im GitHub-Repository unter Settings → Secrets and variables → Actions → Va
 
 - Jede Besuchernachricht wird mit einer stabilen ID zunächst in Cosmos DB gespeichert. HTTP bestätigt erst die Speicherung. Wiederholungen mit derselben ID erzeugen keinen zweiten Eintrag.
 - KI-Verarbeitung und Weiterleitung laufen über Queue und Timer weiter, wenn der Browser bereits geschlossen ist. Der Timer repariert auch das Zeitfenster «Daten gespeichert, Queue nicht erreichbar» und liegen gebliebene Jobs.
-- Nach Interesse, Name und gültiger E-Mail-Adresse wird derselbe Datensatz automatisch zum Lead. Ein explizites Abschicken ist jederzeit danach möglich. Es erzwingt einen zeitnahen Versandstand und schliesst den Chat nicht.
+- Nach Interesse, Name und gültiger E-Mail-Adresse wird derselbe Datensatz automatisch zum Lead. Ein explizites Abschicken ist jederzeit danach möglich. Es erzwingt einen zeitnahen Versandstand und schliesst den Chat. Neue Nachrichten werden danach auch serverseitig abgewiesen; zuvor bestätigte Nachrichten werden vollständig weiterverarbeitet.
 - Vollständige Anfragen werden automatisch nach kurzer Wartezeit weitergeleitet; zusätzliche Nachrichten werden zu Updates gebündelt. Unvollständige Gespräche werden nach zehn Minuten ebenfalls weitergeleitet. Niemand muss den Browser offen lassen.
 - E-Mails können bei einem Absturz nach Providerannahme doppelt eintreffen. Dialog-ID und Versionsstand machen dies erkennbar. Neuere Nachrichten werden durch die Bestätigung eines älteren Versandstands nicht als versandt markiert.
 - Cosmos ist die führende Ablage. Über die optionale Operator-Rolle lässt sich der Datensatz im Data Explorer lesen. Beispiel: `SELECT * FROM c WHERE c.kind = 'conversation' AND c.id = '<DIALOG-ID>'`. `messages` enthält den vollständigen Verlauf, `audit` die Änderungen der erfassten Angaben.
@@ -156,6 +156,12 @@ Im GitHub-Repository unter Settings → Secrets and variables → Actions → Va
 Keine Webanwendung kann garantieren, dass noch nicht übertragene Eingaben bei Stromausfall, gelöschtem Browserspeicher oder dauerhaft fehlender Verbindung jemals beim Server ankommen. Die Oberfläche unterscheidet deshalb lokale Sicherung, Serverbestätigung und Versandannahme. `keepalive` und Sichtbarkeitswechsel sind zusätzliche Hilfen; sie ersetzen nicht die laufende Speicherung.
 
 ## Betrieb
+
+### Abgeschickte Gespräche und Zustellbarkeit
+
+Auf Wunsch des Betreibers schliesst das explizite Abschicken ein Gespräch. Eingabefeld und Nachrichtensenden sind bereits während der lokalen Submit-Warteschlange gesperrt, ebenso nach Reload. Die API weist neue Nachrichten nach der serverseitigen Bestätigung mit `409 conversationClosed` ab. Wiederholungen bereits angenommener Nachrichten bleiben idempotent. Vor dem Abschicken angenommene Nachrichten werden vollständig verarbeitet und weitergeleitet; die Historie bleibt erhalten. Der frühere Test von Ergänzungen nach dem Abschicken dokumentiert das damalige Verhalten, das durch diese Anforderung abgelöst wurde.
+
+Für den verwendeten Azure-verwalteten Absender meldet Azure SPF, DKIM und DMARC als verifiziert. Trotzdem wurde eine Testnachricht laut Betreiber in Outlook als Spam eingeordnet. Ohne Nachrichtenheader ist die konkrete Filterursache nicht bestätigt. Als unmittelbare Massnahme die Nachricht als «Kein Junk» markieren und ihren konkreten Absender in Outlook zu den sicheren Absendern hinzufügen. Eine eigene verifizierte Absenderdomain kann separat eingerichtet werden; sie benötigt passende DNS-Einträge und garantiert keine Inbox-Platzierung. Keine Absenderadresse der eigenen Domain einsetzen, bevor sie für ACS verifiziert ist. [Outlook: fälschlich als Junk eingestufte Nachrichten](https://support.microsoft.com/en-gb/outlook/mail-goes-to-the-junk-folder-by-mistake), [ACS: Domains und Absenderauthentifizierung](https://learn.microsoft.com/en-us/azure/communication-services/concepts/email/email-domain-and-sender-authentication)
 
 Keine echten Dialoge oder API-Schlüssel in Logs schreiben. Die Warteschlange `contact-work-poison`, fehlerhafte Functions-Ausführungen, Cosmos-Speicher und E-Mail-Quoten überwachen. Providerfehler bleiben erneut verarbeitbar; bei längerem Ausfall Daten im Data Explorer prüfen und die Ursache beheben. Eine Kopie der vollständigen Historie lässt sich dort exportieren. Datenbank-Backups, Wiederherstellung und Zugriffsschutz müssen im tatsächlichen Azure-Betrieb überprüft werden.
 
