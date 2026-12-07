@@ -265,10 +265,7 @@ export class ContactService {
     const document = await this.store.update(id, (current) => {
       authenticate(current, token);
       if (current.operations.includes(input.id)) return current;
-      if (current.submittedAt) {
-        if (input.kind === 'submit') return current;
-        throw new ContactError(409, 'conversationClosed');
-      }
+      if (current.submittedAt && input.kind === 'submit') return current;
       if (input.kind === 'submit' && !isContactReady(current.profile))
         throw new ContactError(409, 'incomplete');
       if (input.kind === 'message') {
@@ -353,10 +350,7 @@ export class ContactService {
               replyTo: pending.id,
               sequence: current.messages.length + 1,
               role: 'assistant',
-              text: current.submittedAt
-                ? (current.language === 'de' ? deSite : enSite).contactChat
-                    .submitted
-                : result.reply.trim(),
+              text: result.reply.trim(),
               createdAt: new Date(this.now()).toISOString(),
             });
             current.failures = 0;

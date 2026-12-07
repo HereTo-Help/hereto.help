@@ -177,7 +177,7 @@ describe('durable contact lifecycle', () => {
     expect(view.messages).toHaveLength(3);
   });
 
-  it('deduplicates accepted operations but rejects new messages after submission, including after restart', async () => {
+  it('continues the same submitted enquiry after restart and forwards later messages without duplicates', async () => {
     const test = setup();
     await test.start();
     const op = randomUUID();
@@ -212,14 +212,16 @@ describe('durable contact lifecycle', () => {
       test.mailer,
       async () => {},
     );
-    await expect(
-      restarted.operate(test.id, test.token, {
-        id: randomUUID(),
-        kind: 'message',
-        text: 'Not accepted after closing',
-        language: 'en',
-      }),
-    ).rejects.toMatchObject({ status: 409, code: 'conversationClosed' });
+    const followUpId = randomUUID();
+    const followUp = {
+      id: followUpId,
+      kind: 'message',
+      text: 'Weitere Angaben nach dem Abschicken.',
+      language: 'de',
+    } as const;
+    await restarted.operate(test.id, test.token, followUp);
+    await restarted.operate(test.id, test.token, followUp);
+    await restarted.process(test.id);
     await test.service.operate(test.id, test.token, {
       id: randomUUID(),
       kind: 'submit',
@@ -227,12 +229,24 @@ describe('durable contact lifecycle', () => {
       language: 'de',
     });
     const after = (await test.store.read(test.id))!;
-    expect(after.messages).toEqual(before.messages);
-    expect(after.revision).toBe(before.revision);
+    expect(after.messages.slice(0, before.messages.length)).toEqual(
+      before.messages,
+    );
+    expect(
+      after.messages.filter((message) => message.id === followUpId),
+    ).toHaveLength(1);
+    expect(after.messages).toHaveLength(before.messages.length + 2);
+    expect(after.capturedAt).toBe(before.capturedAt);
     expect(after.submittedAt).toBe(before.submittedAt);
+    test.tick(61_000);
+    await test.service.process(test.id);
+    expect(test.sent.at(-1)!.id).toBe(test.id);
+    expect(
+      test.sent.at(-1)!.messages.some((message) => message.id === followUpId),
+    ).toBe(true);
   });
 
-  it('preserves a message accepted before submission and finishes it without another question', async () => {
+  it('preserves pending messages and continues the agent dialogue after submission', async () => {
     const test = setup();
     await test.start();
     await test.message('Ich suche Beratung. Alex Beispiel, alex@example.test');
@@ -252,7 +266,9 @@ describe('durable contact lifecycle', () => {
       ),
     ).toBe(true);
     expect(view.processing).toBe(false);
-    expect(view.messages.at(-1)!.text).not.toContain('?');
+    expect(view.messages.at(-1)!.text).toBe(
+      'Danke. Welche Ziele sind dir wichtig?',
+    );
     expect(test.sent.at(-1)!.messages).toEqual(
       (await test.store.read(test.id))!.messages,
     );

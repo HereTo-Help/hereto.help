@@ -196,13 +196,13 @@
   },
   "contactChat": {
     "title": "Erzähl uns, was du vorhast.",
-    "text": "Unser KI-Assistent hört zu, klärt dein Interesse und sammelt die Angaben für deine Anfrage. Ergänze, was wichtig ist, und schicke das Gespräch anschliessend ab.",
+    "text": "Unser KI-Assistent hört zu, klärt dein Interesse und sammelt die Angaben für deine Anfrage. Auch nach dem Abschicken kannst du weitererzählen.",
     "welcome": "Hallo! Was möchtest du mit Here to Help besprechen? Erzähl mir kurz von deinem Anliegen.",
     "start": "Chat starten",
     "starting": "Chat wird geöffnet …",
     "loading": "Kontakt wird geladen …",
     "unavailable": "Der Kontaktchat ist noch nicht eingerichtet oder momentan nicht erreichbar. Hier können derzeit keine Nachrichten übermittelt werden.",
-    "notice": "Mit dem Start wird der Chat serverseitig gespeichert und durch KI verarbeitet. Auch unvollständige Gespräche werden an Here to Help weitergeleitet. Sobald Interesse, Name und E-Mail vorliegen, wird automatisch eine Anfrage angelegt — auch wenn du nicht auf „Anfrage abschicken“ klickst. Bis zum Abschicken kannst du Details ergänzen. Das Abschicken schliesst das Gespräch; sein Verlauf bleibt gespeichert.",
+    "notice": "Mit dem Start wird der Chat serverseitig gespeichert und durch KI verarbeitet. Auch unvollständige Gespräche werden an Here to Help weitergeleitet. Sobald Interesse, Name und E-Mail vorliegen, wird automatisch eine Anfrage angelegt — auch wenn du nicht auf „Anfrage abschicken“ klickst. Der Chat bleibt nach dem Abschicken offen. Weitere Nachrichten werden derselben Anfrage angehängt und als Ergänzung weitergeleitet.",
     "device": "Für die Fortsetzung werden der Chat-Zugang, dein Entwurf und ausstehende Nachrichten auf diesem Gerät gespeichert. Nach sieben Tagen ohne Nutzung werden sie beim nächsten Öffnen verworfen. Vertrauliche Angaben und Daten über Kinder gehören nicht in diesen Chat.",
     "privacy": "Datenschutz und Speicherung",
     "demo": "Lokaler Testchat: regelbasierte Testantworten, keine KI-Aufrufe und kein E-Mail-Versand. Bitte ausschliesslich erfundene Testdaten verwenden.",
@@ -220,13 +220,11 @@
     "missing": "noch offen",
     "collected": "erfasst",
     "optional": "Weitere Angaben sind freiwillig. Du kannst eine Frage überspringen und deine Anfrage bereits mit den drei Pflichtangaben abschicken.",
-    "captured": "Bereit zum Abschicken. Ergänze weitere Details vor dem Absenden.",
+    "captured": "Deine Anfrage ist gespeichert. Du kannst sie jetzt abschicken oder weitere Details ergänzen.",
     "submit": "Anfrage abschicken",
-    "submitted": "Deine Anfrage ist abgeschickt. Dieses Gespräch ist jetzt geschlossen.",
+    "submitted": "Deine Anfrage ist abgeschickt. Weitere Nachrichten werden derselben Anfrage angehängt.",
     "requestStatus": "Anfragestatus",
-    "submitting": "Deine Anfrage wird abgeschickt. Bis zur Bestätigung ist das Gespräch gesperrt.",
-    "closedPlaceholder": "Gespräch geschlossen — weitere Nachrichten sind nicht möglich.",
-    "closedUnsent": "Diese Nachricht wurde nicht gesendet, weil das Gespräch bereits geschlossen ist. Sie bleibt auf diesem Gerät, damit du sie kopieren kannst.",
+    "submitting": "Deine Anfrage wird übermittelt. Du kannst weiterchatten.",
     "newEnquiry": "Neue Anfrage starten",
     "deliveryQueued": "Die Weiterleitung wird im Hintergrund verarbeitet.",
     "deliveryAccepted": "Der Versanddienst hat den aktuellen Stand angenommen.",
@@ -252,6 +250,9 @@
       "contribution": "Mitwirken",
       "beta": "Beta-Interesse",
       "other": "Anderes Anliegen"
-    }
+    },
+    "messageSaved": "Auf dem Server gespeichert",
+    "messagePending": "Übertragung ausstehend",
+    "statusError": "Übertragung derzeit nicht bestätigt"
   }
 }

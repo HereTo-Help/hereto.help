@@ -1,18 +1,21 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, TextArea } from '@radix-ui/themes';
+import { Button } from '@radix-ui/themes';
 import {
   Check,
   CircleCheck,
   ClipboardList,
-  LockKeyhole,
+  ArrowUp,
   MessageCircle,
-  Send,
 } from 'lucide-react';
 import { PageIntro } from '../components/SharedSections';
 import { SiteLink } from '../components/SiteLink';
 import { getSiteContent } from '../services/content';
 import { useContactChat } from '../hooks/useContactChat';
+import {
+  ContactSendStatus,
+  type ContactStatusTone,
+} from '../components/ContactSendStatus';
 
 export function ContactPage({ initialTopic }: { initialTopic: string }) {
   const { i18n } = useTranslation();
@@ -22,6 +25,7 @@ export function ContactPage({ initialTopic }: { initialTopic: string }) {
   const [text, setText] = useState('');
   const restored = useRef('');
   const transcript = useRef<HTMLDivElement>(null);
+  const input = useRef<HTMLTextAreaElement>(null);
   const followLatest = useRef(true);
   useEffect(() => {
     if (chat.session && restored.current !== chat.session.id) {
@@ -29,6 +33,12 @@ export function ContactPage({ initialTopic }: { initialTopic: string }) {
       setText(chat.session.draft);
     }
   }, [chat.session]);
+  useEffect(() => {
+    if (input.current) {
+      input.current.style.height = 'auto';
+      input.current.style.height = `${Math.min(input.current.scrollHeight, 220)}px`;
+    }
+  }, [text, chat.session?.id]);
   const profile = chat.view?.profile;
   const required = [
     {
@@ -51,17 +61,15 @@ export function ContactPage({ initialTopic }: { initialTopic: string }) {
       transcript.current.scrollTop = transcript.current.scrollHeight;
   }, [lastMessage, pending.length]);
   const error =
-    chat.error === 'conversationClosed'
-      ? copy.closedUnsent
-      : chat.error === 'storage'
-        ? copy.storageError
-        : ['notFound', 'unauthorized'].includes(chat.error)
-          ? copy.expired
-          : chat.error === 'conversationLimit'
-            ? copy.limit
-            : chat.error === 'rateLimit'
-              ? copy.rateLimit
-              : copy.error;
+    chat.error === 'storage'
+      ? copy.storageError
+      : ['notFound', 'unauthorized'].includes(chat.error)
+        ? copy.expired
+        : chat.error === 'conversationLimit'
+          ? copy.limit
+          : chat.error === 'rateLimit'
+            ? copy.rateLimit
+            : copy.error;
   const canSubmit = Boolean(
     chat.view?.lead &&
     !chat.view.lead.submittedAt &&
@@ -71,7 +79,27 @@ export function ContactPage({ initialTopic }: { initialTopic: string }) {
   const submissionPending = Boolean(
     chat.session?.outbox.some((operation) => operation.kind === 'submit'),
   );
-  const composerLocked = !chat.view || submitted || submissionPending;
+  const composerLocked = !chat.view;
+  const messageTone: ContactStatusTone = chat.error
+    ? 'error'
+    : pending.length
+      ? 'pending'
+      : chat.view?.agentUnavailable
+        ? 'pending'
+        : chat.view?.processing || !chat.view
+          ? 'processing'
+          : 'success';
+  const messageStatus = chat.error
+    ? copy.statusError
+    : pending.length
+      ? copy.pending
+      : chat.view?.agentUnavailable
+        ? copy.agentUnavailable
+        : chat.view?.processing
+          ? copy.thinking
+          : chat.view
+            ? copy.saved
+            : copy.starting;
 
   async function resetChat() {
     await chat.forget();
@@ -86,6 +114,7 @@ export function ContactPage({ initialTopic }: { initialTopic: string }) {
     void chat.send('message', message).then((queued) => {
       // Retain the input if local persistence fails, and preserve newer typing.
       if (queued) setText((current) => (current === message ? '' : current));
+      if (queued) requestAnimationFrame(() => input.current?.focus());
     });
   }
 
@@ -163,12 +192,21 @@ export function ContactPage({ initialTopic }: { initialTopic: string }) {
                       {message.role === 'user' ? copy.visitor : copy.assistant}
                     </strong>
                     <p>{message.text}</p>
-                    <time dateTime={message.createdAt}>
-                      {new Date(message.createdAt).toLocaleTimeString(
-                        language === 'de' ? 'de-CH' : 'en',
-                        { hour: '2-digit', minute: '2-digit' },
+                    <div className="chat-message-meta">
+                      <time dateTime={message.createdAt}>
+                        {new Date(message.createdAt).toLocaleTimeString(
+                          language === 'de' ? 'de-CH' : 'en',
+                          { hour: '2-digit', minute: '2-digit' },
+                        )}
+                      </time>
+                      {message.role === 'user' && (
+                        <ContactSendStatus
+                          tone="success"
+                          text={copy.messageSaved}
+                          compact
+                        />
                       )}
-                    </time>
+                    </div>
                   </article>
                 ))}
                 {pending.map((message) => (
@@ -178,25 +216,17 @@ export function ContactPage({ initialTopic }: { initialTopic: string }) {
                   >
                     <strong>{copy.visitor}</strong>
                     <p>{message.text}</p>
-                    <small>
-                      {submitted ? copy.closedUnsent : copy.pending}
-                    </small>
+                    <ContactSendStatus
+                      tone={chat.error ? 'error' : 'pending'}
+                      text={copy.messagePending}
+                      compact
+                    />
                   </article>
                 ))}
               </div>
-              <p className="chat-status" role="status">
-                {pending.length
-                  ? submitted
-                    ? copy.closedUnsent
-                    : copy.pending
-                  : chat.view?.agentUnavailable
-                    ? copy.agentUnavailable
-                    : chat.view?.processing
-                      ? copy.thinking
-                      : chat.view
-                        ? copy.saved
-                        : copy.starting}
-              </p>
+              <div className="chat-status" role="status">
+                <ContactSendStatus tone={messageTone} text={messageStatus} />
+              </div>
               {chat.view?.lead && (
                 <section
                   className="chat-request-status"
@@ -226,67 +256,66 @@ export function ContactPage({ initialTopic }: { initialTopic: string }) {
                     <small>
                       {copy.reference}: {chat.view.lead.id}
                     </small>
-                    <small>
-                      {chat.view.lead.delivery === 'accepted'
-                        ? copy.deliveryAccepted
-                        : copy.deliveryQueued}
-                    </small>
+                    <ContactSendStatus
+                      tone={
+                        chat.view.lead.delivery === 'accepted' &&
+                        !pending.length
+                          ? 'success'
+                          : 'pending'
+                      }
+                      text={
+                        chat.view.lead.delivery === 'accepted' &&
+                        !pending.length
+                          ? copy.deliveryAccepted
+                          : copy.deliveryQueued
+                      }
+                    />
                   </div>
                 </section>
               )}
               <div className="chat-composer">
                 <label htmlFor="contact-message">{copy.message}</label>
-                <TextArea
-                  id="contact-message"
-                  value={text}
-                  disabled={composerLocked || chat.busy}
-                  maxLength={2000}
-                  rows={3}
-                  placeholder={
-                    !chat.view
-                      ? copy.starting
-                      : composerLocked
-                        ? copy.closedPlaceholder
-                        : copy.placeholder
-                  }
-                  onChange={(event) => {
-                    setText(event.target.value);
-                    void chat.draft(event.target.value);
-                  }}
-                  onKeyDown={(event) => {
-                    if (
-                      event.key === 'Enter' &&
-                      !event.shiftKey &&
-                      !event.nativeEvent.isComposing
-                    ) {
-                      event.preventDefault();
-                      sendMessage();
-                    }
-                  }}
-                />
-                <small
-                  className={composerLocked ? 'chat-locked-hint' : undefined}
-                >
-                  {composerLocked && chat.view && (
-                    <LockKeyhole size={14} aria-hidden="true" />
-                  )}
-                  {!chat.view
-                    ? copy.starting
-                    : composerLocked
-                      ? submitted
-                        ? copy.closedPlaceholder
-                        : copy.submitting
-                      : copy.sendHint}
-                </small>
+                <div className="chat-input-shell">
+                  <textarea
+                    ref={input}
+                    id="contact-message"
+                    value={text}
+                    disabled={composerLocked}
+                    maxLength={2000}
+                    rows={2}
+                    aria-describedby="contact-send-hint"
+                    placeholder={!chat.view ? copy.starting : copy.placeholder}
+                    onChange={(event) => {
+                      setText(event.target.value);
+                      void chat.draft(event.target.value);
+                    }}
+                    onKeyDown={(event) => {
+                      if (
+                        event.key === 'Enter' &&
+                        !event.shiftKey &&
+                        !event.nativeEvent.isComposing
+                      ) {
+                        event.preventDefault();
+                        sendMessage();
+                      }
+                    }}
+                  />
+                  <div className="chat-input-toolbar">
+                    <small id="contact-send-hint">
+                      {!chat.view ? copy.starting : copy.sendHint}
+                    </small>
+                    <Button
+                      className="chat-send-button"
+                      aria-label={copy.send}
+                      title={copy.send}
+                      onClick={sendMessage}
+                      disabled={!text.trim() || chat.busy || composerLocked}
+                    >
+                      <ArrowUp size={21} aria-hidden="true" />
+                    </Button>
+                  </div>
+                </div>
                 <div className="chat-actions">
-                  <Button
-                    size="3"
-                    onClick={sendMessage}
-                    disabled={!text.trim() || chat.busy || composerLocked}
-                  >
-                    <Send size={16} />
-                    {copy.send}
-                  </Button>
                   {canSubmit && (
                     <Button
                       size="3"
@@ -309,7 +338,7 @@ export function ContactPage({ initialTopic }: { initialTopic: string }) {
           {chat.error && (
             <div className="chat-error" role="alert">
               <p>{error}</p>
-              {!['storage', 'conversationClosed'].includes(chat.error) && (
+              {chat.error !== 'storage' && (
                 <Button variant="outline" onClick={() => void chat.retry()}>
                   {copy.retry}
                 </Button>
