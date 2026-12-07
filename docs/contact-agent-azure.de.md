@@ -6,15 +6,16 @@ Diese Anleitung und `infra/main.bicep` legen selbst keine Ressourcen an. Die Bef
 
 ## Enthaltene Infrastruktur
 
-| Ressource                                                    | Aufgabe                                                        | Voreinstellung                                                     |
-| ------------------------------------------------------------ | -------------------------------------------------------------- | ------------------------------------------------------------------ |
-| Function App, Node.js 24 / Functions v4                      | HTTP-API, Queue-Worker und Wiederherstellungslauf              | Windows Consumption Y1                                             |
-| Optionaler App-Service-Plan                                  | Dieselbe Function App mit Always On                            | `hostingPlan=basic`, kostenpflichtiges B1                          |
-| Cosmos DB for NoSQL                                          | Vollständige Dialoge, Lead-Daten, Änderungen und Versandstände | Free Tier, eine Region, 400 RU/s gemeinsam, Konto-Limit 1’000 RU/s |
-| Storage Account                                              | Functions-Betrieb, Codeablage und Arbeitswarteschlange         | Standard LRS, keine öffentlichen Blobs                             |
-| Azure Email Communication Service und Communication Services | Weiterleitung der Dialogstände                                 | Azure-verwaltete Absenderdomain, Engagement-Tracking aus           |
-| Managed Identity                                             | Datenzugriff der Function App                                  | Cosmos Data Contributor; Cosmos-Konto-Schlüssel deaktiviert        |
-| Optionaler Operatorzugang                                    | Lesen/Exportieren im Data Explorer                             | Cosmos Data Reader für die angegebene Entra-Objekt-ID              |
+| Ressource                                                    | Aufgabe                                                        | Voreinstellung                                                              |
+| ------------------------------------------------------------ | -------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| Function App, Node.js 24 / Functions v4                      | HTTP-API, Queue-Worker und Wiederherstellungslauf              | Linux Flex Consumption FC1, 512 MB, maximal eine Instanz, kein Always Ready |
+| Optionaler klassischer Consumption-Plan                      | Windows-Variante derselben API                                 | `hostingPlan=consumption`, Y1-Quote erforderlich                            |
+| Optionaler App-Service-Plan                                  | Dieselbe Function App mit Always On                            | `hostingPlan=basic`, kostenpflichtiges B1                                   |
+| Cosmos DB for NoSQL                                          | Vollständige Dialoge, Lead-Daten, Änderungen und Versandstände | Free Tier, eine Region, 400 RU/s gemeinsam, Konto-Limit 1’000 RU/s          |
+| Storage Account                                              | Functions-Betrieb, Codeablage und Arbeitswarteschlange         | Standard LRS, keine öffentlichen Blobs                                      |
+| Azure Email Communication Service und Communication Services | Weiterleitung der Dialogstände                                 | Azure-verwaltete Absenderdomain, Engagement-Tracking aus                    |
+| Managed Identity                                             | Datenzugriff der Function App                                  | Cosmos Data Contributor; Cosmos-Konto-Schlüssel deaktiviert                 |
+| Optionaler Operatorzugang                                    | Lesen/Exportieren im Data Explorer                             | Cosmos Data Reader für die angegebene Entra-Objekt-ID                       |
 
 Ein separater Worker-Prozess oder WebJob auf einem kostenlosen App Service F1 wird bewusst nicht verwendet. Die Hintergrundaufgaben sind Queue- und Timer-Functions. Bei `basic` läuft dieselbe Function App in einem dedizierten App-Service-Plan; «Always On» wird aktiviert. Ein Wechsel des Hostingplans an einer bestehenden App ist kein beiläufiges Update: für einen Planwechsel zuerst eine getrennte Umgebung bereitstellen und die Migration planen.
 
@@ -22,9 +23,9 @@ Ein separater Worker-Prozess oder WebJob auf einem kostenlosen App Service F1 wi
 
 Cosmos Free Tier umfasst laut Microsoft 1’000 RU/s und 25 GB für die Lebensdauer des Kontos. Es gilt für ein Konto je Subscription, muss bei Erstellung aktiviert werden und ist nicht der Serverless-Tarif. Die Vorlage erstellt absichtlich kein kostenpflichtiges Ersatzkonto, falls der Free Tier bereits belegt ist. Über 25 GB können trotzdem Speicherkosten entstehen; das Durchsatzlimit ist keine Speicher- oder Gesamtkostensperre. [Microsoft: Cosmos Free Tier](https://learn.microsoft.com/en-us/azure/cosmos-db/free-tier)
 
-Der klassische Functions-Consumption-Plan hat Freikontingente für Ausführungen und Rechenzeit. Der Storage Account gehört nicht dazu; Netzwerk, E-Mail und die bestehende OpenAI API können ebenfalls Kosten verursachen. B1 ist ein bezahlter Plan. Ein Azure-Budget mit Benachrichtigung ist sinnvoll, stoppt Ausgaben aber nicht automatisch. [Functions-Preise](https://azure.microsoft.com/en-gb/pricing/details/functions/), [ACS-E-Mail-Preise](https://azure.microsoft.com/en-us/pricing/details/communication-services/)
+Flex Consumption hat im On-demand-Tarif ein monatliches Freikontingent von 250’000 Ausführungen und 100’000 GB-Sekunden pro Subscription. Die Vorlage setzt keine Always-Ready-Instanzen und begrenzt die Skalierung auf eine Instanz mit 512 MB. Der klassische Consumption-Tarif hat ein anderes Freikontingent. Storage, Netzwerk, E-Mail und die bestehende OpenAI API können zusätzlich Kosten verursachen. B1 ist ein bezahlter Plan. Ein Azure-Budget warnt, stoppt Ausgaben aber nicht automatisch. [Functions-Preise](https://azure.microsoft.com/en-gb/pricing/details/functions/), [ACS-E-Mail-Preise](https://azure.microsoft.com/en-us/pricing/details/communication-services/)
 
-Standardregion für Datenbank, Storage und Functions ist `switzerlandnorth`. Prüfe vor dem Deployment, ob deine Subscription dort Windows Consumption beziehungsweise B1 bereitstellen darf. Falls nicht, wähle die Region ausdrücklich neu. E-Mail-Daten liegen separat in der ACS-Geografie `Europe`; OpenAI-Verarbeitung ist durch die Konfiguration deines bestehenden OpenAI-Projekts bestimmt. Die Vorlage verspricht keine ausschliessliche Datenverarbeitung in der Schweiz.
+Standardregion für Datenbank, Storage und Functions ist `switzerlandnorth`. Prüfe vor dem Deployment die regionale Verfügbarkeit und Quote des gewählten Plans. Eine verfügbare Region garantiert keine Subscription-Quote: Beim ersten privaten Deployment war die Y1-Quote null. Deshalb wurde Flex Consumption in derselben Schweizer Region ergänzt, ohne Always Ready oder Wechsel zu B1. Für Y1 muss gegebenenfalls eine Quote beantragt werden. E-Mail-Daten liegen separat in der ACS-Geografie `Europe`; OpenAI-Verarbeitung ist durch die Konfiguration deines bestehenden OpenAI-Projekts bestimmt. Die Vorlage verspricht keine ausschliessliche Datenverarbeitung in der Schweiz. [Microsoft: App-Service-Quoten](https://learn.microsoft.com/en-us/troubleshoot/azure/app-service/troubleshoot-non-zone-redundant-quota-requests)
 
 ## Voraussetzungen
 
@@ -67,7 +68,7 @@ az group create --name $contactResourceGroup --location $contactRegion
 az deployment group what-if --resource-group $contactResourceGroup --template-file infra/main.bicep --parameters infra/main.example.bicepparam
 ```
 
-Kontrolliere im What-if vor allem Free Tier, eine Region, 400 RU/s und Y1 statt eines bezahlten B1-Plans. `contactEnabled` bleibt zunächst `false`. Verwende bei weiteren Deployments denselben Präfix, dieselbe Ressourcengruppe und das aufbewahrte Rate-Secret. Ein anderer Präfix erzeugt weitere Ressourcen.
+Kontrolliere im What-if vor allem Free Tier, eine Region, 400 RU/s und FC1 ohne Always Ready statt eines bezahlten B1-Plans. `contactEnabled` bleibt zunächst `false`. Verwende bei weiteren Deployments denselben Präfix, dieselbe Ressourcengruppe und das aufbewahrte Rate-Secret. Ein anderer Präfix erzeugt weitere Ressourcen.
 
 ## 3. Infrastruktur bereitstellen
 
@@ -103,11 +104,11 @@ New-Item -ItemType Directory -Force -Path tmp/contact-package | Out-Null
 Copy-Item -LiteralPath api/package.json,api/package-lock.json,api/host.json -Destination tmp/contact-package
 Copy-Item -LiteralPath api/dist -Destination tmp/contact-package -Recurse -Force
 npm ci --omit=dev --prefix tmp/contact-package
-Compress-Archive -Path tmp/contact-package/* -DestinationPath tmp/contact-api.zip -Force
-az functionapp deployment source config-zip --resource-group $contactResourceGroup --name $contactAppName --src tmp/contact-api.zip
+Compress-Archive -Path tmp/contact-package/* -DestinationPath tmp/released-package.zip -Force
+az functionapp deployment source config-zip --resource-group $contactResourceGroup --name $contactAppName --src tmp/released-package.zip
 ```
 
-Nach dem Build enthält `dist/` auch die gemeinsam verwendeten Inhaltstexte und Typen an den vom kompilierten Code erwarteten Pfaden. Nicht nur `api/src` hochladen. Wenn die Deployment-Methode in deiner Subscription durch Richtlinien blockiert ist, verwende den dort vorgesehenen Entra-authentifizierten Deploymentweg; FTP oder Basic Publishing nicht zur Umgehung aktivieren.
+Nach dem Build enthält `dist/` auch die gemeinsam verwendeten Inhaltstexte und Typen an den vom kompilierten Code erwarteten Pfaden. Nicht nur `api/src` hochladen. Flex verwendet einen privaten Blob-Container für Deploymentpakete und `functionAppConfig` für Node.js 24. Die Windows-Varianten verwenden Azure Files und die klassischen Laufzeiteinstellungen. Beim erneuten Infrastrukturdeployment denselben Plan beibehalten. Wenn die Deployment-Methode in deiner Subscription durch Richtlinien blockiert ist, verwende den dort vorgesehenen Entra-authentifizierten Deploymentweg; FTP oder Basic Publishing nicht zur Umgehung aktivieren.
 
 ## 5. Secrets, Test und Aktivierung
 

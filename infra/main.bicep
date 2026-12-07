@@ -8,9 +8,9 @@ param namePrefix string = 'heretohelp'
 @description('Region for Functions, Storage and Cosmos DB. Check plan availability before deployment.')
 param location string = 'switzerlandnorth'
 
-@allowed(['consumption', 'basic'])
-@description('consumption: Windows Functions Y1. basic: paid App Service B1 with Always On for the same Function App.')
-param hostingPlan string = 'consumption'
+@allowed(['flex', 'consumption', 'basic'])
+@description('flex: Linux Flex Consumption FC1, scale to zero. consumption: Windows Y1. basic: paid Windows B1 with Always On.')
+param hostingPlan string = 'flex'
 
 @description('Forward complete and incomplete conversations to this operator inbox.')
 param recipientEmail string
@@ -47,6 +47,7 @@ var cosmosName = '${namePrefix}-leads-${suffix}'
 var databaseName = 'contact'
 var containerName = 'conversations'
 var shareName = 'contact-code'
+var isFlex = hostingPlan == 'flex'
 var tags = { project: 'hereto.help', component: 'contact-agent' }
 
 resource storage 'Microsoft.Storage/storageAccounts@2023-05-01' = {
@@ -66,10 +67,19 @@ resource files 'Microsoft.Storage/storageAccounts/fileServices@2023-05-01' = {
   parent: storage
   name: 'default'
 }
-resource contentShare 'Microsoft.Storage/storageAccounts/fileServices/shares@2023-05-01' = {
+resource contentShare 'Microsoft.Storage/storageAccounts/fileServices/shares@2023-05-01' = if (!isFlex) {
   parent: files
   name: shareName
   properties: { shareQuota: 1 }
+}
+resource blobs 'Microsoft.Storage/storageAccounts/blobServices@2023-05-01' = {
+  parent: storage
+  name: 'default'
+}
+resource deploymentContainer 'Microsoft.Storage/storageAccounts/blobServices/containers@2023-05-01' = if (isFlex) {
+  parent: blobs
+  name: 'contact-deployment'
+  properties: { publicAccess: 'None' }
 }
 resource queues 'Microsoft.Storage/storageAccounts/queueServices@2023-05-01' = {
   parent: storage
@@ -146,8 +156,8 @@ resource plan 'Microsoft.Web/serverfarms@2024-04-01' = {
   name: '${namePrefix}-plan-${suffix}'
   location: location
   tags: tags
-  sku: hostingPlan == 'consumption' ? { name: 'Y1', tier: 'Dynamic' } : { name: 'B1', tier: 'Basic', capacity: 1 }
-  properties: { reserved: false }
+  sku: isFlex ? { name: 'FC1', tier: 'FlexConsumption' } : hostingPlan == 'consumption' ? { name: 'Y1', tier: 'Dynamic' } : { name: 'B1', tier: 'Basic', capacity: 1 }
+  properties: { reserved: isFlex }
 }
 var storageConnection = 'DefaultEndpointsProtocol=https;AccountName=${storage.name};AccountKey=${storage.listKeys().keys[0].value};EndpointSuffix=${environment().suffixes.storage}'
 var senderAddress = 'DoNotReply@${emailDomain.properties.fromSenderDomain}'
@@ -156,27 +166,19 @@ resource functionApp 'Microsoft.Web/sites@2024-04-01' = {
   name: functionName
   location: location
   tags: tags
-  kind: 'functionapp'
+  kind: isFlex ? 'functionapp,linux' : 'functionapp'
   identity: { type: 'SystemAssigned' }
-  properties: {
+  properties: union({
     serverFarmId: plan.id
     httpsOnly: true
     clientAffinityEnabled: false
-    siteConfig: {
-      alwaysOn: hostingPlan == 'basic'
+    siteConfig: union({
       minTlsVersion: '1.2'
       scmMinTlsVersion: '1.2'
       ftpsState: 'Disabled'
-      use32BitWorkerProcess: false
       cors: { allowedOrigins: allowedOrigins, supportCredentials: false }
-      appSettings: [
+      appSettings: concat([
         { name: 'AzureWebJobsStorage', value: storageConnection }
-        { name: 'WEBSITE_CONTENTAZUREFILECONNECTIONSTRING', value: storageConnection }
-        { name: 'WEBSITE_CONTENTSHARE', value: shareName }
-        { name: 'WEBSITE_RUN_FROM_PACKAGE', value: '1' }
-        { name: 'FUNCTIONS_EXTENSION_VERSION', value: '~4' }
-        { name: 'FUNCTIONS_WORKER_RUNTIME', value: 'node' }
-        { name: 'WEBSITE_NODE_DEFAULT_VERSION', value: '~24' }
         { name: 'COSMOS_ENDPOINT', value: cosmos.properties.documentEndpoint }
         { name: 'COSMOS_DATABASE', value: databaseName }
         { name: 'COSMOS_CONTAINER', value: containerName }
@@ -188,10 +190,36 @@ resource functionApp 'Microsoft.Web/sites@2024-04-01' = {
         { name: 'OPENAI_MODEL', value: openAiModel }
         { name: 'COMMUNICATION_CONNECTION_STRING', value: communication.listKeys().primaryConnectionString }
         { name: 'CONTACT_SENDER', value: senderAddress }
-      ]
+      ], isFlex ? [] : [
+        { name: 'WEBSITE_CONTENTAZUREFILECONNECTIONSTRING', value: storageConnection }
+        { name: 'WEBSITE_CONTENTSHARE', value: shareName }
+        { name: 'WEBSITE_RUN_FROM_PACKAGE', value: '1' }
+        { name: 'FUNCTIONS_EXTENSION_VERSION', value: '~4' }
+        { name: 'FUNCTIONS_WORKER_RUNTIME', value: 'node' }
+        { name: 'WEBSITE_NODE_DEFAULT_VERSION', value: '~24' }
+      ])
+    }, isFlex ? {} : { alwaysOn: hostingPlan == 'basic', use32BitWorkerProcess: false })
+  }, isFlex ? {
+    functionAppConfig: {
+      runtime: { name: 'node', version: '24' }
+      deployment: {
+        storage: {
+          type: 'blobContainer'
+          value: '${storage.properties.primaryEndpoints.blob}contact-deployment'
+          authentication: {
+            type: 'StorageAccountConnectionString'
+            storageAccountConnectionStringName: 'AzureWebJobsStorage'
+          }
+        }
+      }
+      scaleAndConcurrency: {
+        maximumInstanceCount: 1
+        instanceMemoryMB: 512
+        // No Always Ready instances: the app can scale to zero.
+      }
     }
-  }
-  dependsOn: [contentShare, workQueue, conversations]
+  } : {})
+  dependsOn: [contentShare, deploymentContainer, workQueue, conversations]
 }
 
 resource writerRole 'Microsoft.DocumentDB/databaseAccounts/sqlRoleAssignments@2024-05-15' = {

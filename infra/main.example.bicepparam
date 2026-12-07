@@ -2,7 +2,7 @@ using './main.bicep'
 
 param namePrefix = 'heretohelp'
 param location = 'switzerlandnorth'
-param hostingPlan = 'consumption'
+param hostingPlan = 'flex'
 param recipientEmail = 'ivo.arnet@outlook.com'
 param allowedOrigins = ['https://hereto.help']
 param contactEnabled = false
