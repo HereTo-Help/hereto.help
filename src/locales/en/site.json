@@ -196,13 +196,13 @@
   },
   "contactChat": {
     "title": "Tell us what you have in mind.",
-    "text": "Our AI assistant listens, clarifies your interest and gathers the details for your enquiry. Add what matters, then submit the conversation.",
+    "text": "Our AI assistant listens, clarifies your interest and gathers the details for your enquiry. You can keep talking after submitting.",
     "welcome": "Hello! What would you like to discuss with Here to Help? Tell me a little about what you have in mind.",
     "start": "Start chat",
     "starting": "Opening chat …",
     "loading": "Loading contact …",
     "unavailable": "The contact chat has not been configured or is currently unavailable. Messages cannot be submitted here at the moment.",
-    "notice": "Starting the chat saves the conversation on the server and allows AI processing. Incomplete conversations are also forwarded to Here to Help. Once your interest, name and email are available, an enquiry is created automatically, even if you do not click “Submit enquiry”. You can add details until you submit. Submitting closes the conversation; its history remains saved.",
+    "notice": "Starting the chat saves the conversation on the server and allows AI processing. Incomplete conversations are also forwarded to Here to Help. Once your interest, name and email are available, an enquiry is created automatically, even if you do not click “Submit enquiry”. The chat stays open after submission. Further messages are appended to the same enquiry and forwarded as updates.",
     "device": "To resume the conversation, chat access, your draft and pending messages are stored on this device. After seven days without use, they are discarded the next time you open the chat. Please do not include confidential information or data about children.",
     "privacy": "Privacy and storage",
     "demo": "Local test chat: scripted test replies, no AI calls and no email delivery. Use fictional test data only.",
@@ -220,13 +220,11 @@
     "missing": "not yet provided",
     "collected": "provided",
     "optional": "Further details are optional. You may skip a question and submit as soon as these three required details are available.",
-    "captured": "Ready to submit. Add any further details before submitting.",
+    "captured": "Your enquiry is saved. You can submit now or add more details.",
     "submit": "Submit enquiry",
-    "submitted": "Your enquiry has been submitted. This conversation is now closed.",
+    "submitted": "Your enquiry has been submitted. Further messages are appended to the same enquiry.",
     "requestStatus": "Enquiry status",
-    "submitting": "Submitting your enquiry. The conversation is locked while confirmation is pending.",
-    "closedPlaceholder": "Conversation closed — no further messages can be sent.",
-    "closedUnsent": "This message was not sent because the conversation is already closed. It remains on this device so you can copy it.",
+    "submitting": "Submitting your enquiry. You can keep chatting.",
     "newEnquiry": "Start a new enquiry",
     "deliveryQueued": "Forwarding is being processed in the background.",
     "deliveryAccepted": "The delivery provider has accepted the current version.",
@@ -252,6 +250,9 @@
       "contribution": "Contributing",
       "beta": "Beta interest",
       "other": "Another enquiry"
-    }
+    },
+    "messageSaved": "Saved on the server",
+    "messagePending": "Awaiting transmission",
+    "statusError": "Transmission is not currently confirmed"
   }
 }

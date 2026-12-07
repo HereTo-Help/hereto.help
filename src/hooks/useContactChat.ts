@@ -39,19 +39,6 @@ export function useContactChat(initialTopic: string, language: 'de' | 'en') {
       let remote = await restoreConversation(current);
       // Persisted operations keep their UUID on every retry, including reload.
       for (const operation of current.outbox) {
-        if (
-          remote.lead?.submittedAt &&
-          operation.kind === 'message' &&
-          !remote.messages.some((message) => message.id === operation.id)
-        ) {
-          const latest = await readContactSession();
-          if (alive.current && latest?.id === remote.id) {
-            setSession(latest);
-            setView(remote);
-            setError('conversationClosed');
-          }
-          return;
-        }
         remote = await contactRequest<ContactView>(
           `/conversations/${current.id}/operations`,
           current,
@@ -82,27 +69,6 @@ export function useContactChat(initialTopic: string, language: 'de' | 'en') {
         setError('');
       }
     } catch (failure) {
-      if (
-        failure instanceof ContactApiError &&
-        failure.code === 'conversationClosed'
-      ) {
-        try {
-          const current = await readContactSession();
-          if (current) {
-            const remote = await contactRequest<ContactView>(
-              `/conversations/${current.id}`,
-              current,
-            );
-            const latest = await readContactSession();
-            if (alive.current && latest?.id === remote.id) {
-              setSession(latest);
-              setView(remote);
-            }
-          }
-        } catch {
-          /* Keep the rejected message locally; retry the status read later. */
-        }
-      }
       if (alive.current)
         setError(
           failure instanceof ContactApiError ? failure.code : 'connection',
@@ -188,8 +154,9 @@ export function useContactChat(initialTopic: string, language: 'de' | 'en') {
 
   async function send(kind: 'message' | 'submit', text = '') {
     if (
-      view?.lead?.submittedAt ||
-      session?.outbox.some((operation) => operation.kind === 'submit')
+      kind === 'submit' &&
+      (view?.lead?.submittedAt ||
+        session?.outbox.some((operation) => operation.kind === 'submit'))
     )
       return false;
     setBusy(true);
@@ -202,7 +169,9 @@ export function useContactChat(initialTopic: string, language: 'de' | 'en') {
         createdAt: new Date().toISOString(),
       };
       const stored = await updateContactSession((current) =>
-        current && !current.outbox.some((item) => item.kind === 'submit')
+        current &&
+        (kind === 'message' ||
+          !current.outbox.some((item) => item.kind === 'submit'))
           ? {
               ...current,
               draft: kind === 'message' ? '' : current.draft,
