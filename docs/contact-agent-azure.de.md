@@ -8,7 +8,9 @@ Diese Anleitung und `infra/main.bicep` legen selbst keine Ressourcen an. Die Bef
 
 Am 7. Dezember 2026 wurde die Infrastruktur auf ausdrücklichen Auftrag in der privaten Subscription des Projektverantwortlichen in `rg-cus-heretohelp-website-001` bereitgestellt. Azure meldete das Deployment `contact-infrastructure` als erfolgreich. Verwendet werden Flex Consumption in Switzerland North mit Node.js 24, 512 MB, maximal einer Instanz und ohne Always Ready sowie Cosmos DB Free Tier mit 400 RU/s. Lokale Cosmos-Kontoschlüssel sind deaktiviert; der Datenzugriff erfolgt über Managed Identity beziehungsweise die Operatorrolle.
 
-Das ist ein bestätigtes Infrastruktur-Deployment, noch keine Freigabe des Kontaktchats. Anwendungscode und OpenAI-Schlüssel wurden dabei nicht bereitgestellt, keine echten KI-Aufrufe oder E-Mails ausgelöst. `CONTACT_ENABLED` bleibt `false`. Die Schritte zur Anwendung und zum kontrollierten Funktionstest unten stehen noch aus.
+Anschliessend wurde auch das Backendpaket bereitgestellt. Azure hat die HTTP-Funktion `contact`, den Queue-Worker `contactWorker` und den Wiederherstellungslauf `recoverContactWork` indexiert. Der Live-Endpunkt `/api/contact/config` antwortet mit HTTP 200, `Cache-Control: no-store`, dem erlaubten Origin `https://hereto.help` und `available: false`. Die öffentliche GitHub-Actions-Variable `CONTACT_API_URL` ist vorbereitet; die Website bleibt auf GitHub Pages.
+
+Der Kontaktchat ist noch nicht öffentlich freigegeben. OpenAI-Schlüssel und Modell sind noch leer, `CONTACT_ENABLED` bleibt `false`. Es wurden keine echten KI-Aufrufe oder E-Mails ausgelöst. Live-Dialogtest und Aktivierung folgen nach der sicheren Konfiguration in Azure; vor Veröffentlichung sind ausserdem die öffentlichen Betreiber- und Kontaktangaben auf der Transparenzseite zu vervollständigen.
 
 ## Enthaltene Infrastruktur
 
