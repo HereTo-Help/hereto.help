@@ -1,34 +1,11 @@
 import { EmailClient } from '@azure/communication-email';
 import type { ContactMailer, Conversation } from './core.js';
 
+export { contactEmail } from './email-template.js';
+import { contactEmail } from './email-template.js';
+
 export function emailTranscript(document: Conversation) {
-  const profile = document.profile;
-  return [
-    `Anfrage / Dialog: ${document.id}`,
-    `Stand: ${document.revision}`,
-    `Status: ${document.submittedAt ? 'abgeschickt' : document.capturedAt ? 'Lead automatisch gesichert' : 'unvollständiger Dialog'}`,
-    `Erstellt: ${document.createdAt}`,
-    `Aktualisiert: ${document.updatedAt}`,
-    `Interesse: ${profile.intent || 'noch offen'}`,
-    `Name: ${profile.name || 'noch offen'}`,
-    `E-Mail: ${profile.email || 'noch offen'}`,
-    `Einstieg: ${document.topic || 'allgemein'}`,
-    ...Object.entries(profile.details).map(
-      ([key, value]) => `${key}: ${value}`,
-    ),
-    '',
-    'VOLLSTÄNDIGER DIALOG',
-    ...document.messages.flatMap((message) => [
-      `\n#${message.sequence} · ${message.createdAt} · ${message.role === 'user' ? 'Besucher/in' : 'KI-Assistent'}`,
-      message.text,
-    ]),
-    '',
-    'VERLAUF DER ERFASSTEN ANGABEN',
-    ...document.audit.map(
-      (event) =>
-        `${event.at} · Nachricht ${event.operation}: ${JSON.stringify(event.profile)}`,
-    ),
-  ].join('\n');
+  return contactEmail(document).plainText;
 }
 
 export class AzureContactMailer implements ContactMailer {
@@ -46,10 +23,7 @@ export class AzureContactMailer implements ContactMailer {
       {
         senderAddress: this.sender,
         recipients: { to: [{ address: this.recipient }] },
-        content: {
-          subject: `[Here to Help] ${document.capturedAt ? 'Anfrage' : 'Unvollständiger Dialog'} ${document.id} · Stand ${document.revision}`,
-          plainText: emailTranscript(document),
-        },
+        content: contactEmail(document),
         ...(document.profile.email
           ? {
               replyTo: [
