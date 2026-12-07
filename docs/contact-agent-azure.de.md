@@ -12,6 +12,10 @@ Anschliessend wurde auch das Backendpaket bereitgestellt. Azure hat die HTTP-Fun
 
 Vor dem Live-Test wurden OpenAI-Schlüssel und Modell direkt in Azure konfiguriert; die Prüfung bestätigte nur, dass beide Werte vorhanden sind, ohne den Schlüssel auszugeben. Die vom Betreiber ausdrücklich bestätigten öffentlichen Angaben stehen auf der deutschen und englischen Transparenzseite. Die Weiterleitungsadresse wird dort nicht veröffentlicht. Die Website wird zunächst mit `CONTACT_ENABLED=false` bereitgestellt. Erst nach Kontrolle der veröffentlichten Betreiberangaben folgen Aktivierung und Live-Dialogtest; bis dahin bleiben öffentliche Chat-Anfragen gesperrt.
 
+Nach ausdrücklicher Freigabe wurde PR #17 gemergt und die GitHub-Pages-Veröffentlichung erfolgreich abgeschlossen. Beide öffentlichen Transparenzseiten wurden vor der Aktivierung kontrolliert. Der Live-Test fand einen Fehler beim erstmaligen Anlegen von Cosmos-Quotenzählern: Der SDK-Leseaufruf liefert für fehlende Einträge ein leeres `resource`, keine 404-Exception. Die Korrektur und Regressionstests sind im Folge-PR #18 dokumentiert und auf dem Backend bereitgestellt.
+
+Der aktivierte Chat wurde mit ausschliesslich synthetischen Daten geprüft: echte OpenAI-Antworten, automatische Lead-Erfassung, wiederholte Übertragung ohne doppelte Nachrichten, Abschicken und spätere Ergänzungen unter derselben ID. Cosmos enthält den vollständigen Dialog und die Änderungshistorie mit 90 Tagen Lead-TTL; der E-Mail-Dienst hat den vollständigen englischen Testdialog einschliesslich Ergänzung angenommen. Dies bestätigt die Providerannahme, nicht den Eingang oder das Lesen im Zielpostfach. Im öffentlichen Browser wurden Deutsch/Englisch, Desktop/Mobil, Reload und das Schliessen des Tabs bei noch ausstehender Serverbestätigung geprüft. Nach dem erneuten Öffnen waren Nachricht und KI-Antwort unter derselben Anfragenummer vorhanden.
+
 ## Enthaltene Infrastruktur
 
 | Ressource                                                    | Aufgabe                                                        | Voreinstellung                                                              |
