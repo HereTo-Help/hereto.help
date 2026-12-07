@@ -12,6 +12,7 @@ import './styles/services.css';
 import './styles/statutes.css';
 import './styles/references.css';
 import './styles/budget-approach.css';
+import './styles/contact-chat.css';
 import { App } from './App';
 
 const current = readLocation(new URL(window.location.href));

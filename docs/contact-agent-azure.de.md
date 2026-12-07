@@ -1,0 +1,170 @@
+# Kontakt-Agent: Azure-Infrastruktur und Deployment
+
+Die statische Website bleibt auf GitHub Pages. Eine separate Azure Function App stellt die Chat-API bereit und führt Hintergrundarbeit aus. Cosmos DB ist die führende Ablage für Nachrichten, erfasste Angaben und deren Änderungshistorie. E-Mails an `ivo.arnet@outlook.com` sind zusätzliche Benachrichtigungen, kein Ersatz für die Datenbank.
+
+Diese Anleitung und `infra/main.bicep` legen selbst keine Ressourcen an. Die Befehle unter «Bereitstellen» führen dagegen ein echtes, potenziell kostenpflichtiges Deployment aus.
+
+## Enthaltene Infrastruktur
+
+| Ressource                                                    | Aufgabe                                                        | Voreinstellung                                                     |
+| ------------------------------------------------------------ | -------------------------------------------------------------- | ------------------------------------------------------------------ |
+| Function App, Node.js 24 / Functions v4                      | HTTP-API, Queue-Worker und Wiederherstellungslauf              | Windows Consumption Y1                                             |
+| Optionaler App-Service-Plan                                  | Dieselbe Function App mit Always On                            | `hostingPlan=basic`, kostenpflichtiges B1                          |
+| Cosmos DB for NoSQL                                          | Vollständige Dialoge, Lead-Daten, Änderungen und Versandstände | Free Tier, eine Region, 400 RU/s gemeinsam, Konto-Limit 1’000 RU/s |
+| Storage Account                                              | Functions-Betrieb, Codeablage und Arbeitswarteschlange         | Standard LRS, keine öffentlichen Blobs                             |
+| Azure Email Communication Service und Communication Services | Weiterleitung der Dialogstände                                 | Azure-verwaltete Absenderdomain, Engagement-Tracking aus           |
+| Managed Identity                                             | Datenzugriff der Function App                                  | Cosmos Data Contributor; Cosmos-Konto-Schlüssel deaktiviert        |
+| Optionaler Operatorzugang                                    | Lesen/Exportieren im Data Explorer                             | Cosmos Data Reader für die angegebene Entra-Objekt-ID              |
+
+Ein separater Worker-Prozess oder WebJob auf einem kostenlosen App Service F1 wird bewusst nicht verwendet. Die Hintergrundaufgaben sind Queue- und Timer-Functions. Bei `basic` läuft dieselbe Function App in einem dedizierten App-Service-Plan; «Always On» wird aktiviert. Ein Wechsel des Hostingplans an einer bestehenden App ist kein beiläufiges Update: für einen Planwechsel zuerst eine getrennte Umgebung bereitstellen und die Migration planen.
+
+## Kosten und Region
+
+Cosmos Free Tier umfasst laut Microsoft 1’000 RU/s und 25 GB für die Lebensdauer des Kontos. Es gilt für ein Konto je Subscription, muss bei Erstellung aktiviert werden und ist nicht der Serverless-Tarif. Die Vorlage erstellt absichtlich kein kostenpflichtiges Ersatzkonto, falls der Free Tier bereits belegt ist. Über 25 GB können trotzdem Speicherkosten entstehen; das Durchsatzlimit ist keine Speicher- oder Gesamtkostensperre. [Microsoft: Cosmos Free Tier](https://learn.microsoft.com/en-us/azure/cosmos-db/free-tier)
+
+Der klassische Functions-Consumption-Plan hat Freikontingente für Ausführungen und Rechenzeit. Der Storage Account gehört nicht dazu; Netzwerk, E-Mail und die bestehende OpenAI API können ebenfalls Kosten verursachen. B1 ist ein bezahlter Plan. Ein Azure-Budget mit Benachrichtigung ist sinnvoll, stoppt Ausgaben aber nicht automatisch. [Functions-Preise](https://azure.microsoft.com/en-gb/pricing/details/functions/), [ACS-E-Mail-Preise](https://azure.microsoft.com/en-us/pricing/details/communication-services/)
+
+Standardregion für Datenbank, Storage und Functions ist `switzerlandnorth`. Prüfe vor dem Deployment, ob deine Subscription dort Windows Consumption beziehungsweise B1 bereitstellen darf. Falls nicht, wähle die Region ausdrücklich neu. E-Mail-Daten liegen separat in der ACS-Geografie `Europe`; OpenAI-Verarbeitung ist durch die Konfiguration deines bestehenden OpenAI-Projekts bestimmt. Die Vorlage verspricht keine ausschliessliche Datenverarbeitung in der Schweiz.
+
+## Voraussetzungen
+
+- Eine eigene Azure-Subscription mit freiem Cosmos-Free-Tier-Platz; kein Arbeits-/Firmenabonnement ohne entsprechende Berechtigung verwenden.
+- Berechtigung zum Anlegen der Ressourcen und Cosmos-Datenrollenzuweisungen.
+- Azure CLI mit Bicep und PowerShell 7. Azure Cloud Shell im PowerShell-Modus ist ebenfalls möglich; das Repository muss dort vorliegen.
+- Für die Anwendung später: Node.js 24, bestehender OpenAI-API-Schlüssel und ein in deinem Projekt verfügbares Modell mit Responses API und Structured Outputs. Die Infrastruktur erstellt oder kauft kein OpenAI-Modell.
+
+## 1. Anmelden und Parameter vorbereiten
+
+Im Repository-Hauptverzeichnis:
+
+```powershell
+az login
+az account set --subscription '<DEINE-STARTUP-SUBSCRIPTION-ID>'
+az account show --query '{Name:name,Id:id}' --output table
+az bicep install
+
+$contactResourceGroup = 'rg-hereto-contact'
+$contactRegion = 'switzerlandnorth'
+$env:CONTACT_OPERATOR_OBJECT_ID = az ad signed-in-user show --query id --output tsv
+
+# Einmal erzeugen und sicher aufbewahren; bei weiteren Deployments wiederverwenden.
+$contactRandomBytes = [byte[]]::new(32)
+[System.Security.Cryptography.RandomNumberGenerator]::Fill($contactRandomBytes)
+$env:CONTACT_RATE_SECRET = [Convert]::ToHexString($contactRandomBytes).ToLowerInvariant()
+```
+
+`infra/main.example.bicepparam` enthält als Empfänger dein genanntes Outlook-Postfach. Es bezieht OpenAI-Schlüssel und Modell aus Umgebungsvariablen; ohne diese Werte lässt sich die Infrastruktur trotzdem zunächst mit ausgeschaltetem Chat erstellen. Ein privates `infra/main.local.bicepparam` kann abweichende Werte enthalten und ist von Git ausgeschlossen. Den Schlüssel nicht als Befehlstext, Commit oder Chatnachricht hinterlegen. Bestehende Secret-Verwaltung oder eine geschützte lokale Umgebungsvariable verwenden.
+
+Die zulässigen Website-Ursprünge sind vollständig anzugeben, beispielsweise `https://hereto.help`, ohne Pfad und abschliessenden Slash. Keine Wildcard und kein beliebiges Echo des Browser-Origin-Headers verwenden.
+
+## 2. Lokal prüfen und Änderungen anzeigen
+
+```powershell
+az bicep build --file infra/main.bicep --outfile tmp/contact-infrastructure.json
+
+# Eine Ressourcengruppe ist für das gruppenbezogene What-if erforderlich.
+az group create --name $contactResourceGroup --location $contactRegion
+az deployment group what-if --resource-group $contactResourceGroup --template-file infra/main.bicep --parameters infra/main.example.bicepparam
+```
+
+Kontrolliere im What-if vor allem Free Tier, eine Region, 400 RU/s und Y1 statt eines bezahlten B1-Plans. `contactEnabled` bleibt zunächst `false`. Verwende bei weiteren Deployments denselben Präfix, dieselbe Ressourcengruppe und das aufbewahrte Rate-Secret. Ein anderer Präfix erzeugt weitere Ressourcen.
+
+## 3. Infrastruktur bereitstellen
+
+Erst nach Prüfung des What-if:
+
+```powershell
+az deployment group create --name contact-infrastructure --resource-group $contactResourceGroup --template-file infra/main.bicep --parameters infra/main.example.bicepparam
+
+$contactOutputs = az deployment group show --name contact-infrastructure --resource-group $contactResourceGroup --query properties.outputs --output json | ConvertFrom-Json
+$contactAppName = $contactOutputs.functionAppName.value
+$contactApiUrl = $contactOutputs.contactApiUrl.value
+$contactOutputs | Select-Object functionAppName, contactApiUrl, cosmosAccountName, senderEmail
+```
+
+Die Outputs enthalten keine Schlüssel oder Verbindungszeichenfolgen. Zu diesem Zeitpunkt ist nur Infrastruktur vorhanden; es ist noch kein aktiver KI-Chat bereitgestellt. Rollen und E-Mail-Domain können nach dem Deployment etwas Zeit benötigen, bis sie verwendbar sind. Prüfe die Domain im Azure-Portal und die erlaubten E-Mail-Versandquoten. Mit der Azure-verwalteten Domain sind keine Änderungen an deinen öffentlichen DNS-Einträgen erforderlich.
+
+Für B1 eine eigene private Parameterdatei mit `param hostingPlan = 'basic'` verwenden und erneut What-if prüfen. Es gibt keinen automatischen Wechsel in den bezahlten Tarif.
+
+## 4. Anwendung separat deployen
+
+Dieser Schritt ist zusätzlich zum Infrastruktur-Deployment nötig. Lokal oder in einer Build-Pipeline:
+
+```powershell
+npm ci
+npm ci --prefix api
+npm run build --prefix api
+npm run lint
+npm test
+npm run build
+
+# Nur Laufzeitdateien in das Paket kopieren, keine lokalen Settings oder Secrets.
+New-Item -ItemType Directory -Force -Path tmp/contact-package | Out-Null
+Copy-Item -LiteralPath api/package.json,api/package-lock.json,api/host.json -Destination tmp/contact-package
+Copy-Item -LiteralPath api/dist -Destination tmp/contact-package -Recurse -Force
+npm ci --omit=dev --prefix tmp/contact-package
+Compress-Archive -Path tmp/contact-package/* -DestinationPath tmp/contact-api.zip -Force
+az functionapp deployment source config-zip --resource-group $contactResourceGroup --name $contactAppName --src tmp/contact-api.zip
+```
+
+Nach dem Build enthält `dist/` auch die gemeinsam verwendeten Inhaltstexte und Typen an den vom kompilierten Code erwarteten Pfaden. Nicht nur `api/src` hochladen. Wenn die Deployment-Methode in deiner Subscription durch Richtlinien blockiert ist, verwende den dort vorgesehenen Entra-authentifizierten Deploymentweg; FTP oder Basic Publishing nicht zur Umgehung aktivieren.
+
+## 5. Secrets, Test und Aktivierung
+
+Im Azure-Portal unter der Function App die Anwendungsumgebungsvariablen konfigurieren:
+
+- `OPENAI_API_KEY`: dein bestehender API-Schlüssel, ausschliesslich serverseitig.
+- `OPENAI_MODEL`: ein freigeschaltetes Modell mit Structured Outputs in der Responses API.
+- Die Vorlage setzt Cosmos-Endpunkt, Queue-Verbindung, Absender, Empfänger und Rate-Secret. Diese Werte nicht ins Frontend übernehmen.
+- `CONTACT_ENABLED` vorerst auf `false` belassen. Die API meldet dann ausdrücklich `available: false`.
+
+Zum kontrollierten Testen die API auf eine Testumgebung oder vorübergehend auf einen ausschliesslich lokalen, ausdrücklich freigegebenen Origin beschränken. Erst dann `CONTACT_ENABLED=true` setzen und mit erfundenen Daten prüfen:
+
+1. Ohne Pflichtangaben darf «Anfrage abschicken» noch nicht erscheinen.
+2. Interesse, Name und eine Testadresse eingeben; der Lead muss ohne Abschicken entstehen.
+3. Browser nach einer bestätigten Nachricht schliessen; Verarbeitung und Versand müssen weiterlaufen.
+4. Absenden und danach weitererzählen; dieselbe ID muss den vollständigen Dialog enthalten.
+5. Einen unterbrochenen Versand simulieren und Wiederholung sowie den unveränderten Dialog prüfen.
+6. Empfänger, Spamordner und die vollständige, zeitlich sortierte E-Mail prüfen. Der Providerstatus «Succeeded» ist keine Lesebestätigung des Postfachs.
+
+Im GitHub-Repository unter Settings → Secrets and variables → Actions → Variables die Variable `CONTACT_API_URL` auf den Output `contactApiUrl` setzen. Der Website-Workflow übernimmt sie als `VITE_CONTACT_API_URL`. Danach die Website neu bauen und deployen. Diese URL ist öffentlich; sie ist kein Secret. Ohne diesen Wert bleibt der produktive Kontaktchat deaktiviert. Die Website muss vor Aktivierung die tatsächlichen Betreiberangaben und die abgestimmten Datenschutzinformationen enthalten.
+
+## Speicherung, Wiederaufnahme und Ausfälle
+
+- Jede Besuchernachricht wird mit einer stabilen ID zunächst in Cosmos DB gespeichert. HTTP bestätigt erst die Speicherung. Wiederholungen mit derselben ID erzeugen keinen zweiten Eintrag.
+- KI-Verarbeitung und Weiterleitung laufen über Queue und Timer weiter, wenn der Browser bereits geschlossen ist. Der Timer repariert auch das Zeitfenster «Daten gespeichert, Queue nicht erreichbar» und liegen gebliebene Jobs.
+- Nach Interesse, Name und gültiger E-Mail-Adresse wird derselbe Datensatz automatisch zum Lead. Ein explizites Abschicken ist jederzeit danach möglich. Es erzwingt einen zeitnahen Versandstand und schliesst den Chat nicht.
+- Vollständige Anfragen werden automatisch nach kurzer Wartezeit weitergeleitet; zusätzliche Nachrichten werden zu Updates gebündelt. Unvollständige Gespräche werden nach zehn Minuten ebenfalls weitergeleitet. Niemand muss den Browser offen lassen.
+- E-Mails können bei einem Absturz nach Providerannahme doppelt eintreffen. Dialog-ID und Versionsstand machen dies erkennbar. Neuere Nachrichten werden durch die Bestätigung eines älteren Versandstands nicht als versandt markiert.
+- Cosmos ist die führende Ablage. Über die optionale Operator-Rolle lässt sich der Datensatz im Data Explorer lesen. Beispiel: `SELECT * FROM c WHERE c.kind = 'conversation' AND c.id = '<DIALOG-ID>'`. `messages` enthält den vollständigen Verlauf, `audit` die Änderungen der erfassten Angaben.
+- Vorgesehen sind sieben Tage für unvollständige Gespräche und 90 Tage für Leads, jeweils ab letzter Speicheränderung. Vor Inbetriebnahme auf die gewünschte Aufbewahrung abstimmen. Änderungen an den Fristen erfolgen in `api/src/core.ts`, anschliessend API neu deployen. Cosmos TTL löscht die Datensätze nach Ablauf; eine E-Mail-Kopie wird dadurch nicht gelöscht.
+- Auf dem Gerät werden ausstehende Nachrichten und der Chat-Zugang in IndexedDB gehalten und beim erneuten Öffnen übertragen. Nach sieben Tagen ohne lokale Nutzung wird dieser Zustand beim nächsten Öffnen verworfen. Der Button zum Entfernen des lokalen Zugangs löscht keine bereits gespeicherten Serverdaten.
+
+Keine Webanwendung kann garantieren, dass noch nicht übertragene Eingaben bei Stromausfall, gelöschtem Browserspeicher oder dauerhaft fehlender Verbindung jemals beim Server ankommen. Die Oberfläche unterscheidet deshalb lokale Sicherung, Serverbestätigung und Versandannahme. `keepalive` und Sichtbarkeitswechsel sind zusätzliche Hilfen; sie ersetzen nicht die laufende Speicherung.
+
+## Betrieb
+
+Keine echten Dialoge oder API-Schlüssel in Logs schreiben. Die Warteschlange `contact-work-poison`, fehlerhafte Functions-Ausführungen, Cosmos-Speicher und E-Mail-Quoten überwachen. Providerfehler bleiben erneut verarbeitbar; bei längerem Ausfall Daten im Data Explorer prüfen und die Ursache beheben. Eine Kopie der vollständigen Historie lässt sich dort exportieren. Datenbank-Backups, Wiederherstellung und Zugriffsschutz müssen im tatsächlichen Azure-Betrieb überprüft werden.
+
+Der Code begrenzt Gesprächsgrössen, Chat-Neuanlagen und globale KI-Aufrufe (200 pro UTC-Tag). Das ist eine technische Begrenzung, kein garantierter Euro-/Franken-Kostenrahmen. Das OpenAI-Projekt sollte einen eigenen beschränkten API-Schlüssel und passende Budgetwarnungen verwenden. API-Zugriffstoken stehen nie in URL-Parametern.
+
+## Lokaler Test ohne Azure, OpenAI oder E-Mail
+
+```powershell
+npm ci --prefix api
+npm run dev --prefix api
+# In einem zweiten Terminal:
+npm run dev
+```
+
+Der ausdrücklich markierte lokale Testchat verwendet SQLite unter `tmp/contact-demo`, regelbasierte Testantworten und lokale Textdateien statt Versand. Er wird nur an `127.0.0.1` gebunden und ist keine produktive KI-Demo. Verwende ausschliesslich synthetische Namen und `.test`-Adressen.
+
+## Technische Quellen
+
+- [Functions-Infrastruktur mit Bicep](https://learn.microsoft.com/en-us/azure/azure-functions/functions-infrastructure-as-code)
+- [Node.js-Versionen in Azure Functions](https://learn.microsoft.com/en-us/azure/azure-functions/functions-reference-node)
+- [Queue-Trigger und Wiederholungen](https://learn.microsoft.com/en-us/azure/azure-functions/functions-bindings-storage-queue-trigger)
+- [Cosmos DB Free Tier](https://learn.microsoft.com/en-us/azure/cosmos-db/free-tier)
+- [ACS-E-Mail-Domain als Bicep-Ressource](https://learn.microsoft.com/en-us/azure/templates/microsoft.communication/2023-03-31/emailservices/domains)
+- [OpenAI Structured Outputs](https://developers.openai.com/api/docs/guides/structured-outputs)
+- [Browsergrenzen bei Deferred Fetch / keepalive](https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Deferred_Fetch)

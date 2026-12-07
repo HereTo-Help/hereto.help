@@ -1,0 +1,19 @@
+{
+  "IsEncrypted": false,
+  "Values": {
+    "AzureWebJobsStorage": "UseDevelopmentStorage=true",
+    "FUNCTIONS_WORKER_RUNTIME": "node",
+    "COSMOS_ENDPOINT": "https://YOUR-ACCOUNT.documents.azure.com:443/",
+    "COSMOS_DATABASE": "contact",
+    "COSMOS_CONTAINER": "conversations",
+    "CONTACT_RECIPIENT": "YOUR-OPERATOR-INBOX",
+    "CONTACT_ALLOWED_ORIGINS": "http://127.0.0.1:5173,http://localhost:5173",
+    "CONTACT_NOTICE_VERSION": "2026-12-07-v1",
+    "CONTACT_ENABLED": "false",
+    "OPENAI_API_KEY": "",
+    "OPENAI_MODEL": "",
+    "COMMUNICATION_CONNECTION_STRING": "",
+    "CONTACT_SENDER": "",
+    "CONTACT_RATE_SECRET": "REPLACE-WITH-A-LONG-RANDOM-SECRET"
+  }
+}
