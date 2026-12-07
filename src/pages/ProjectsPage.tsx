@@ -50,7 +50,7 @@ export function ProjectsPage() {
         </div>
         <p className="content-note">{t('projectsPage.notice')}</p>
       </section>
-      <JoinSection />
+      <JoinSection image="reference-communications" />
     </>
   );
 }

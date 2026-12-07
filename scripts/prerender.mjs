@@ -193,8 +193,24 @@ for (const language of ['de', 'en']) {
       project.notice,
       ...project.goals.map((goal) => '- ' + goal),
     );
+    if (project.background)
+      lines.push(
+        '#### ' + project.background.title,
+        ...project.background.paragraphs,
+      );
     for (const feature of project.features || [])
       lines.push('#### ' + feature.title, feature.text);
+    if (project.planning) {
+      lines.push('#### ' + project.planning.title, project.planning.intro);
+      for (const example of project.planning.examples)
+        lines.push('##### ' + example.title, example.text);
+      lines.push(
+        '##### ' + project.planning.manualTitle,
+        project.planning.manualText,
+      );
+    }
+    if (project.development)
+      lines.push('#### ' + project.development.title, project.development.text);
     if (project.research) lines.push(project.research);
   }
   lines.push(

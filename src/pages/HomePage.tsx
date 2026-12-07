@@ -5,6 +5,8 @@ import { HeroTrailer } from '../components/Photography';
 import { LinkButton } from '../components/LinkButton';
 import { ProjectCard } from '../components/ProjectCard';
 import { ServiceCards } from '../components/ServiceCards';
+import { ConsultingExample } from '../components/ConsultingExample';
+import { Photo } from '../components/Photo';
 import {
   JoinSection,
   ValueStrip,
@@ -35,7 +37,7 @@ export function HomePage() {
             <LinkButton href="#/leistungen">
               {t('homePage.projectsAction')}
             </LinkButton>
-            <SiteLink className="quiet-link" href="#/mitwirken">
+            <SiteLink className="quiet-link" href="#/kontakt?thema=services">
               {t('homePage.joinAction')}
               <ArrowUpRight size={17} />
             </SiteLink>
@@ -44,10 +46,45 @@ export function HomePage() {
             Helpful technology for real life.
           </span>
         </div>
-        <HeroTrailer />
+        <div className="services-photo">
+          <Photo image="collaboration" priority />
+        </div>
       </section>
       <ValueStrip />
-      <section className="section container mission-section">
+      <section className="services-preview section">
+        <div className="container">
+          <div className="section-heading">
+            <div>
+              <span className="eyebrow">{t('servicesPage.eyebrow')}</span>
+              <h2>{t('servicesPage.previewTitle')}</h2>
+            </div>
+            <p>{t('servicesPage.previewText')}</p>
+          </div>
+          <ServiceCards />
+        </div>
+      </section>
+      <ConsultingExample preview />
+      <section className="section container">
+        <div className="section-heading">
+          <div>
+            <span className="eyebrow">{t('homePage.workEyebrow')}</span>
+            <h2>
+              {t('homePage.workFirst')}
+              <br />
+              <span className="emphasis">{t('homePage.workSecond')}</span>
+            </h2>
+          </div>
+          <SiteLink
+            className="round-link"
+            href="#/arbeitsweise"
+            aria-label={t('homePage.workLabel')}
+          >
+            <ArrowUpRight />
+          </SiteLink>
+        </div>
+        <WorkSteps />
+      </section>
+      <section className="section container mission-section" id="social-vision">
         <div>
           <span className="eyebrow">{t('homePage.missionEyebrow')}</span>
           <h2>
@@ -64,18 +101,7 @@ export function HomePage() {
             {t('homePage.approachAction')}
             <ArrowUpRight size={18} />
           </SiteLink>
-        </div>
-      </section>
-      <section className="services-preview section">
-        <div className="container">
-          <div className="section-heading">
-            <div>
-              <span className="eyebrow">{t('servicesPage.eyebrow')}</span>
-              <h2>{t('servicesPage.previewTitle')}</h2>
-            </div>
-            <p>{t('servicesPage.previewText')}</p>
-          </div>
-          <ServiceCards />
+          <HeroTrailer />
         </div>
       </section>
       <section className="projects-section section" id="projects">
@@ -112,27 +138,7 @@ export function HomePage() {
           </div>
         </div>
       </section>
-      <section className="section container">
-        <div className="section-heading">
-          <div>
-            <span className="eyebrow">{t('homePage.workEyebrow')}</span>
-            <h2>
-              {t('homePage.workFirst')}
-              <br />
-              <span className="emphasis">{t('homePage.workSecond')}</span>
-            </h2>
-          </div>
-          <SiteLink
-            className="round-link"
-            href="#/arbeitsweise"
-            aria-label={t('homePage.workLabel')}
-          >
-            <ArrowUpRight />
-          </SiteLink>
-        </div>
-        <WorkSteps />
-      </section>
-      <JoinSection />
+      <JoinSection image="reference-communications" />
       <section className="closing-section container">
         <Sprout size={32} strokeWidth={1.5} />
         <span className="eyebrow">{t('homePage.closingEyebrow')}</span>

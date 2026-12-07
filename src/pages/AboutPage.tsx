@@ -15,7 +15,7 @@ export function AboutPage() {
       />
       <section className="container about-story">
         <div className="about-photo">
-          <Photo image="collaboration" />
+          <Photo image="support" />
           <span className="photo-label">{t('aboutPage.photoLabel')}</span>
         </div>
         <div className="prose">

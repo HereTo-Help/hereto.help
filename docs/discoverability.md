@@ -29,6 +29,23 @@ robots.txt permits all user agents to retrieve public content, including search 
 5. After deployment, inspect a services link and project link with LinkedIn Post Inspector and Facebook Sharing Debugger. Check titles, descriptions and image crops. Platforms can cache older previews; request a refresh after updates.
 6. Monitor Search Console and Bing for indexing, queries and crawl problems. Revisit useful content as project status changes. Keep beta, historical and idea labels accurate; update source JSON and rebuild rather than editing generated output.
 
+## Planned traffic measurement (not enabled)
+
+The project owner wants to measure future interest in the website and the Family Butler project page. No analytics script, vendor account or tracking events are currently configured; the existing no-analytics statements remain accurate. Measurement starts only after activation and cannot reconstruct previous visits.
+
+The intended scope is aggregate pageviews and visits, entry pages, referring websites or campaigns, and optionally approximate country-level origin. These measure visits and expressed interest, not confirmed sponsors, customers or individual identities. Keep measurement on the public Here to Help website, separate from the authenticated Family Butler app and its family data.
+
+Plausible is a candidate, not a selected or purchased service. Its documentation describes cookie-free aggregate analytics, source/campaign reports and country reports:
+
+- https://plausible.io/docs
+- https://plausible.io/docs/top-referrers
+- https://plausible.io/docs/guided-tour
+- https://plausible.io/docs/manual-link-tagging
+
+Use stable, non-personal campaign labels when sharing external links, for example `https://hereto.help/projekte/family-butler/?utm_source=linkedin&utm_medium=social&utm_campaign=family-butler-partner`. Do not put names, email addresses, family information or unique recipient identifiers in URLs. Internal navigation links should not receive acquisition campaign tags. Referrers can be omitted by browsers and messaging apps; direct/unknown traffic is not proof that somebody typed the address. Blocking and filtering can also reduce counts.
+
+Before implementation, choose a provider, clarify its costs and account ownership, settle data-processing and retention settings, and update the privacy text and the repository's no-analytics instruction to reflect the agreed scope. This is an implementation prerequisite, not a claim about legal consent requirements. For client-side navigation, verify one pageview per route change, including language changes, and exclude local development. Keep contact form contents and arbitrary query parameters out of events. A later click event may count interest in the sponsorship or development contact link, but the current draft-only form provides no confirmed enquiry or conversion.
+
 ## Validation
 
 Run npm run lint, npm test and npm run build. The build also runs governance consistency and scripts/check-discovery.mjs, checking all public output pages, local links, JSON-LD, social assets and language annotations. Check desktop/mobile routes, refresh, browser history, language switching, contact topics and old hash links in a browser. Do not treat a generated sitemap as evidence that a search engine has indexed the site.

@@ -1,5 +1,11 @@
 # Editorial photography
 
+## Current consultation and branding refresh
+
+On 2026-12-07, the built-in image-generation tool produced a more natural two-person consultation scene and branded-laptop variants of the family, support, sailing and communications scenes. The original warm palette, rooms and lighting are retained. Current refreshed assets use the `consulting-v2` and `reference-communications-branded` stems. Each has local 600/1200/1536 WebP variants and a social JPEG. At the project owner’s request, the support conversation, sailing and family scenes use their original `support`, `reference-sailing` and `family` assets without the added notebook icon; the rejected branded exports are excluded from the website; their generation history remains documented. Original assets remain for comparison; the `collaboration` content ID now points to `consulting-v2`. The icon follows the existing Here to Help brand reference. Full prompts, source/output mappings and placement notes are in [refresh-prompts.md](refresh-prompts.md).
+
+The new consultation scene is used on Home and Services. About uses the supportive conversation, Working Approach uses the communications workspace, and participation sections use the cafe scene or communications workspace according to images already on the page. This avoids repeating a project-card image or header image within a page. All scenes remain explicitly AI-generated illustrations, with no claim of real employees, customers or reference participants.
+
 These are AI-generated illustrative scenes created for Here to Help, not photographs of actual employees, service users, testimonials or operational projects. The website discloses this in its footer and image alternative text.
 
 - `family`: a family sharing an unhurried breakfast, for Family Butler and the home hero.

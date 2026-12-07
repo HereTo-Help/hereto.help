@@ -5,6 +5,7 @@ import { BudgetApproach } from '../components/BudgetApproach';
 import { ServiceCards } from '../components/ServiceCards';
 import { Photo } from '../components/Photo';
 import { LinkButton } from '../components/LinkButton';
+import { ConsultingExample } from '../components/ConsultingExample';
 
 export function ServicesPage() {
   const { t } = useTranslation();
@@ -28,6 +29,7 @@ export function ServicesPage() {
           </LinkButton>
         </div>
       </section>
+      <ConsultingExample />
       <section className="container section">
         <ServiceCards detailed />
         <p className="services-scope">{t('servicesPage.scope')}</p>
@@ -46,7 +48,7 @@ export function ServicesPage() {
           <h2>{t('servicesPage.ownTitle')}</h2>
           <p>{t('servicesPage.ownText')}</p>
         </div>
-        <LinkButton href="#/mitwirken" secondary>
+        <LinkButton href="#/ueber-uns" secondary>
           {t('servicesPage.ownAction')}
         </LinkButton>
       </section>

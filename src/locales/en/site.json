@@ -89,6 +89,12 @@
   ],
   "services": [
     {
+      "id": "consulting",
+      "title": "Software consulting & development",
+      "summary": "Clarify the underlying problem and focus software on practical value.",
+      "description": "Together with the people involved, we examine goals, workflows and assumptions. We identify suitable next steps: make better use of existing tools, simplify processes or develop software where needed."
+    },
+    {
       "id": "prototyping",
       "title": "Rapid prototyping",
       "summary": "Make an idea tangible quickly and try it with limited effort.",
@@ -97,8 +103,8 @@
     {
       "id": "ai-consulting",
       "title": "AI consulting",
-      "summary": "Identify where AI can make a useful contribution to your initiative.",
-      "description": "We discuss suitable use cases, available data and organisational prerequisites. Together, we assess value, effort and limitations and outline a practical starting point."
+      "summary": "Use AI effectively in your business and software development process.",
+      "description": "We assess suitable tasks, value, effort and limitations — in business operations as well as development, testing and reviews. Privacy, output quality and human responsibility are considered from the start."
     },
     {
       "id": "architecture-review",
@@ -111,12 +117,6 @@
       "title": "Concept review",
       "summary": "Challenge assumptions and refine a concept before implementation.",
       "description": "We examine goals, audiences, assumptions and planned workflows. This reveals open questions, inconsistencies and unnecessary complexity, providing a basis for a clear, implementable concept."
-    },
-    {
-      "id": "consulting",
-      "title": "Advice & development",
-      "summary": "Understand a need, connect the right people and implement a useful solution.",
-      "description": "From initial guidance and technical advice to focused development, we shape the work around your organisation’s needs."
     },
     {
       "id": "feasibility",
@@ -166,7 +166,7 @@
   "serviceFAQs": [
     {
       "question": "Who is the technical support intended for?",
-      "answer": "Here to Help focuses especially on smaller organisations and initiatives with social and human aims that lack their own development resources. We connect their needs with suitable expertise and explore what support would be useful."
+      "answer": "Our consulting engagements are for businesses and organisations that want to develop useful software, improve existing solutions or adopt AI effectively. In a separate area, we also pursue the vision of making technical support and connections accessible to smaller social organisations."
     },
     {
       "question": "How does a project with a small budget begin?",
@@ -180,5 +180,18 @@
       "question": "Can I contribute to your own projects?",
       "answer": "Yes, our own projects welcome consulting and development contributions. Design, specialist knowledge and everyday experience can also help. Voluntary contributions are explicitly agreed and are not a membership obligation. Each project page explains its current status and open questions."
     }
-  ]
+  ],
+  "consultingExample": {
+    "eyebrow": "WHY UNDERSTANDING THE PROBLEM MATTERS",
+    "title": "Built faster. But is it the right solution?",
+    "intro": "Apps and websites can be developed faster than ever. AI can significantly shorten the path from an idea to a working application. But it does not answer one crucial question on its own: what problem should this application actually solve?",
+    "label": "A hypothetical example",
+    "scenario": "A business wants to handle internal requests more easily. A new app is meant to replace emails and spreadsheets. It looks good and is built quickly. Yet questions keep coming, employees maintain their old lists and information now has to be updated in several places.",
+    "cause": "Perhaps missing software was never the issue. Perhaps it was unclear who takes ownership of a request, what information is needed and who can make a decision. The new app has simply translated that uncertainty into a digital workflow.",
+    "acceptance": "When people are reluctant to use an application, it is worth looking more closely. Extra work, unsuitable workflows, insufficient onboarding or an unclear need can all make adoption harder.",
+    "approachTitle": "This is where our consulting starts.",
+    "approach": "Together with the people involved, we clarify what is difficult today, what causes it and how an improvement would be recognised. Then we assess the next useful step: simplify workflows, make better use of existing tools, develop software where needed or introduce AI.",
+    "result": "Implementation gains a clear foundation — and success can be measured by its practical value.",
+    "action": "Explore our consulting"
+  }
 }

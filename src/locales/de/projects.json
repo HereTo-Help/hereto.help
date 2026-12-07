@@ -4,14 +4,14 @@
     "image": "family",
     "name": "Family Butler",
     "category": "Familienalltag",
-    "status": "Kalender & Module · Shared Parenting in Beta",
+    "status": "Terminplanung im Alltag · Shared Parenting in Beta",
     "stage": "existing",
     "theme": "sage",
     "headline": "Mehr Überblick. Mehr Miteinander.",
-    "summary": "Familienalltag gemeinsam organisieren: mit Kalender, Kinderbetreuung und einem Shared-Parenting-Modul in der Beta-Testphase.",
+    "summary": "Termin- und Betreuungsplanung für Familien und getrennte Eltern: mit Ferien, Übergaben, Hütekalender und KI-Unterstützung bei der Planung. Weitere Alltagsmodule sind frühe Alpha-Versionen.",
     "title": "Mehr Überblick im Familienalltag.",
-    "description": "Family Butler verbindet eine zentrale Kalenderfunktion mit einem Modul für Kinderbetreuung und einem Shared-Parenting-Modul. Das Shared-Parenting-Modul befindet sich aktuell in der Beta-Testphase. Gemeinsam entwickeln wir die Unterstützung für den Familienalltag weiter.",
-    "notice": "Das Shared-Parenting-Modul befindet sich in der Beta-Testphase. Wir suchen Beta-Testende, Entwicklerinnen und Entwickler sowie Apple-TV-Entwicklerinnen und -Entwickler.",
+    "description": "Family Butler verbindet den Terminplan für Familien und getrennte Eltern mit Parenting, Ferienplanung und den Übergabezeiten der Kinder. Ein Hütekalender ergänzt die Übersicht. Der KI-Assistent unterstützt die Planung aus Beschreibungen, PDFs und Fotos; Dashboards und Formulare bleiben weiterhin nutzbar. Der Projektinitiator nutzt den Termin- und Betreuungsbereich bereits täglich.",
+    "notice": "Der Termin- und Betreuungsbereich ist beim Projektinitiator täglich im Einsatz. Shared Parenting befindet sich in der Beta-Phase. Zusätzliche Alltagsmodule wie Aufgaben, Einkaufslisten und Lernplanung sind frühe Alpha-Versionen mit noch offenem Umfang.",
     "url": "",
     "goals": [
       "Die Organisation im Familienalltag vereinfachen",
@@ -20,38 +20,78 @@
     ],
     "features": [
       {
-        "title": "Zentraler Kalender",
-        "text": "Die Kalenderfunktion bildet den Kern von Family Butler und unterstützt die gemeinsame Terminorganisation."
+        "title": "Gemeinsamer Terminplan",
+        "text": "Familientermine an einem Ort überblicken und nach Familienmitglied unterscheiden. Der Terminplan bildet den aktuellen Schwerpunkt der App."
       },
       {
-        "title": "Modul Kinderbetreuung",
-        "text": "Ein eigenes Modul unterstützt die Organisation der Kinderbetreuung."
+        "title": "Parenting, Ferien & Übergaben",
+        "text": "Regelmässige Betreuungszeiten, Ferien und abweichende Vereinbarungen mit den Übergabezeiten der Kinder planen. Shared Parenting befindet sich in der Beta-Phase."
       },
       {
-        "title": "Modul Shared Parenting",
-        "text": "Unterstützung für die gemeinsame Elternschaft. Dieses Modul befindet sich aktuell in der Beta-Testphase."
+        "title": "Hütekalender",
+        "text": "Überblicken, wann die Kinder durch Grosseltern, andere Betreuungspersonen oder externe Angebote betreut werden."
       }
     ],
     "recruitment": {
-      "title": "Mach Family Butler mit uns besser.",
-      "text": "Teste das Shared-Parenting-Modul oder bringe deine Entwicklungserfahrung ein. Wir suchen Unterstützung in diesen drei Bereichen:",
+      "title": "Den genutzten Kern gemeinsam weiterentwickeln.",
+      "text": "Aktuell suchen wir interessierte Firmen, Sponsoren und Mitentwickelnde für die gezielte Weiterentwicklung. Danach soll eine begleitete Beta-Phase mit weiteren Familien und getrennten Eltern folgen. Eine spätere Vermarktung ist vorgesehen; Preise und Starttermin stehen noch nicht fest.",
       "roles": [
         {
-          "id": "beta-testing",
-          "title": "Beta-Testende",
-          "text": "Erprobe das Shared-Parenting-Modul und teile deine Erfahrungen und Rückmeldungen."
+          "id": "sponsorship",
+          "title": "Firmen & Sponsoren",
+          "text": "Besprich mit uns, wie du die Weiterentwicklung des Termin- und Betreuungsbereichs unterstützen möchtest. Umfang und Bedingungen werden gemeinsam geklärt."
         },
         {
           "id": "development",
-          "title": "Entwicklerinnen & Entwickler",
-          "text": "Arbeite an der Weiterentwicklung von Family Butler mit."
+          "title": "Mitentwicklerinnen & Mitentwickler",
+          "text": "Hilf mit, den bereits genutzten Kern zu verbessern. Aufgaben, zeitlicher Umfang und Bedingungen der Mitarbeit werden vor Beginn geklärt."
         },
         {
           "id": "apple-tv",
           "title": "Apple-TV-Entwicklung",
-          "text": "Bringe deine Erfahrung in der Entwicklung für Apple TV ein."
+          "text": "Du bringst Erfahrung mit Apple TV mit? Besprich mit uns einen möglichen Beitrag; Umfang und Umsetzung sind noch zu klären."
+        },
+        {
+          "id": "beta-testing",
+          "title": "Später: Beta-Testende",
+          "text": "Für eine spätere begleitete Beta-Phase möchten wir Familien und getrennte Eltern einbeziehen. Interesse kann vorgemerkt werden; ein Starttermin ist noch nicht festgelegt."
         }
       ]
+    },
+    "development": {
+      "title": "Weitere Module: frühe Alpha-Versionen",
+      "text": "Aufgaben, Einkaufslisten, Lernplanung und weitere Alltagsmodule befinden sich erst in einer frühen Alpha-Phase. Umfang und Weiterentwicklung sind noch offen. Der aktuelle Schwerpunkt bleibt die Termin- und Betreuungsplanung mit KI-Unterstützung."
+    },
+    "background": {
+      "title": "Warum ich Family Butler entwickelt habe.",
+      "paragraphs": [
+        "Unmittelbar nach meiner Trennung war meine grösste Sorge, den Alltag mit den Kindern zu organisieren und nichts zu vergessen. Termine, Betreuung, Ferien, Übergaben — ich hatte keine Ahnung, wie ich diese riesige Aufgabe neben allem anderen bewältigen sollte.",
+        "Ich habe vieles ausprobiert. Am Ende landete ich immer wieder bei Google- oder Outlook-Kalendern, Excel-Listen und E-Mails. Mir fehlte ein Ort, an dem die Dinge zusammenkommen, die ich für unseren Familienalltag brauche.",
+        "Meine Erfahrung als Softwarearchitekt, Product Owner und Softwareentwickler hat mir zusammen mit KI ermöglicht, das Problem selbst anzugehen. Sehr schnell entstand eine erste Lösung für meine konkreten Bedürfnisse und Befürchtungen. Daraus wurde Family Butler — eine App, die ich heute täglich nutze.",
+        "Inzwischen stehen Parenting mit Ferienplanung und Übergabezeiten, der Hütekalender und die KI-Unterstützung bei der Planung im Mittelpunkt. Selbst der ursprüngliche Wunsch, Termine mit meinem Office-Kalender zu synchronisieren, ist dadurch weit in den Hintergrund gerückt.",
+        "Ich möchte Family Butler auch anderen Eltern anbieten, die vor ähnlichen Herausforderungen stehen oder einfach neugierig sind. Es fehlen noch viele Funktionen. Ich entwickle sie bewusst erst dann weiter, wenn ein tatsächlicher Bedarf erkennbar wird. Mir ist wichtig zu verstehen, was euch im Alltag beschäftigt und welche Unterstützung euch wirklich helfen würde.",
+        "Darum: Meldet euch, bringt eure Erfahrungen ein und macht mit. Ob als Eltern, mit Entwicklungserfahrung oder als unterstützendes Unternehmen — lasst uns Family Butler gemeinsam wachsen lassen."
+      ]
+    },
+    "planning": {
+      "title": "Sag dem Family Butler, was du planen möchtest.",
+      "intro": "Informationen kommen im Familienalltag selten fertig als Kalendereintrag an. Der Family Butler unterstützt dabei, aus Dokumenten, Fotos und Beschreibungen einen nutzbaren Plan zu erstellen. Grundlage ist ein über den täglichen Einsatz gewachsenes Datenmodell. Der KI-Agent nutzt spezialisierte Fähigkeiten (Skills) und Werkzeuge (Tools); seine Unterstützung wird bei neuen Funktionen von Anfang an mitgedacht.",
+      "examples": [
+        {
+          "title": "Ferienplan aus einem PDF",
+          "text": "Schicke dem Family Butler ein PDF mit Schulferien, Brückentagen und weiteren freien Tagen. Daraus erstellt er den Ferienplan mit Einträgen im Kalender."
+        },
+        {
+          "title": "Probentermine aus einem Foto",
+          "text": "Fotografiere den Terminplan für die Bandaufführung deiner Tochter und schicke ihn dem Butler. Er erstellt daraus die einzelnen Kalendereinträge."
+        },
+        {
+          "title": "Familienessen und Treffen planen",
+          "text": "Beschreibe, welches Familienessen oder Treffen bei Freunden du organisieren möchtest. Der Butler unterstützt dich bei der Planung und beim Erstellen der passenden Termine."
+        }
+      ],
+      "manualTitle": "Auch weiterhin direkt bedienbar.",
+      "manualText": "Alle Dashboards und Formulare stehen weiterhin in traditioneller Form bereit. Du kannst Termine und Pläne selbst erfassen, prüfen und bearbeiten. Die KI-Unterstützung ergänzt diesen Weg."
     }
   },
   {

@@ -17,7 +17,7 @@ export function WorkPage() {
       <section className="container section section-no-top">
         <figure className="work-photo">
           <Photo
-            image="collaboration"
+            image="reference-communications"
             priority
             sizes="(max-width: 1300px) 100vw, 1200px"
           />
