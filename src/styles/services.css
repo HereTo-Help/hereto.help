@@ -228,3 +228,54 @@
 .services-questions h3 {
   margin-bottom: 8px;
 }
+
+.project-planning .planning-intro {
+  max-width: 76ch;
+  margin-top: 24px;
+}
+.planning-manual {
+  max-width: 76ch;
+  margin-top: 32px;
+}
+.planning-manual h3 {
+  margin-bottom: 16px;
+}
+
+.consulting-example {
+  display: grid;
+  gap: 32px;
+}
+.consulting-example-intro,
+.consulting-example-approach {
+  max-width: 76ch;
+}
+.consulting-example h2 {
+  margin-bottom: 24px;
+}
+.consulting-example h3 {
+  margin-bottom: 16px;
+  font-size: 24px;
+  line-height: 1.3;
+}
+.consulting-example p + p,
+.consulting-example p + h3 {
+  margin-top: 24px;
+}
+.consulting-example-scenario {
+  max-width: 84ch;
+  padding: 32px;
+  background: #eef7f6;
+  border-left: 4px solid var(--accent);
+  border-radius: 0 18px 18px 0;
+}
+.consulting-example > .link-button {
+  justify-self: start;
+}
+.mission-copy .hero-trailer {
+  margin-top: 32px;
+}
+@media (max-width: 600px) {
+  .consulting-example-scenario {
+    padding: 24px;
+  }
+}

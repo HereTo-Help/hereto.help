@@ -49,6 +49,16 @@ export function ProjectPage({ id }: { id: string }) {
           </Callout.Icon>
           <Callout.Text>{project.notice}</Callout.Text>
         </Callout.Root>
+        {project.background && (
+          <section className="section two-column project-background">
+            <h2>{project.background.title}</h2>
+            <div className="prose">
+              {project.background.paragraphs.map((paragraph) => (
+                <p key={paragraph}>{paragraph}</p>
+              ))}
+            </div>
+          </section>
+        )}
         {project.features && (
           <section className="section">
             <span className="eyebrow">{t('projectPage.featuresEyebrow')}</span>
@@ -63,6 +73,30 @@ export function ProjectPage({ id }: { id: string }) {
               ))}
             </div>
           </section>
+        )}
+        {project.planning && (
+          <section className="section project-planning">
+            <h2>{project.planning.title}</h2>
+            <p className="planning-intro">{project.planning.intro}</p>
+            <div className="project-feature-grid">
+              {project.planning.examples.map((example) => (
+                <article className="project-feature" key={example.title}>
+                  <h3>{example.title}</h3>
+                  <p>{example.text}</p>
+                </article>
+              ))}
+            </div>
+            <div className="planning-manual">
+              <h3>{project.planning.manualTitle}</h3>
+              <p>{project.planning.manualText}</p>
+            </div>
+          </section>
+        )}
+        {project.development && (
+          <aside className="research-box">
+            <h2>{project.development.title}</h2>
+            <p>{project.development.text}</p>
+          </aside>
         )}
         <div className="two-column section">
           <div>

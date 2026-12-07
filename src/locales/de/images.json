@@ -15,9 +15,9 @@
     "position": "50% 40%"
   },
   "collaboration": {
-    "file": "collaboration",
-    "alt": "KI-generierte Bildszene: Vier Menschen hören einander bei einem gemeinsamen Ideenworkshop zu.",
-    "position": "50% 42%"
+    "file": "consulting-v2",
+    "alt": "KI-generierte Bildszene: Zwei Erwachsene besprechen Unterlagen an einem Holztisch; ein Notebook trägt das Here-to-Help-Zeichen.",
+    "position": "50% 45%"
   },
   "reference-sailing": {
     "file": "reference-sailing",
@@ -25,7 +25,7 @@
     "position": "50% 50%"
   },
   "reference-communications": {
-    "file": "reference-communications",
+    "file": "reference-communications-branded",
     "alt": "KI-generierte Themenwelt: Laptop und Netzwerkgeräte in einem hellen Verwaltungsraum.",
     "position": "50% 50%"
   },

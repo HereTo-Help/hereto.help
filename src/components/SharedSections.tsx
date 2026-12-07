@@ -18,14 +18,14 @@ export function WorkSteps() {
     </div>
   );
 }
-export function JoinSection() {
+export function JoinSection({ image = 'connection' }: { image?: string }) {
   const { t } = useTranslation();
 
   return (
     <section className="join-section">
       <div className="container join-inner">
         <div className="join-photo">
-          <Photo image="collaboration" />
+          <Photo image={image} />
           <span className="photo-label">{t('sharedSections.photoLabel')}</span>
         </div>
         <div>

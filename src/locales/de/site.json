@@ -89,6 +89,12 @@
   ],
   "services": [
     {
+      "id": "consulting",
+      "title": "Softwareberatung & Entwicklung",
+      "summary": "Das eigentliche Problem klären und Software am tatsächlichen Nutzen ausrichten.",
+      "description": "Wir prüfen mit den Beteiligten Ziele, Abläufe und Annahmen. Daraus leiten wir geeignete nächste Schritte ab: vorhandene Werkzeuge besser nutzen, Prozesse vereinfachen oder gezielt Software entwickeln."
+    },
+    {
       "id": "prototyping",
       "title": "Rapid Prototyping",
       "summary": "Eine Idee schnell greifbar machen und mit wenig Aufwand ausprobieren.",
@@ -97,8 +103,8 @@
     {
       "id": "ai-consulting",
       "title": "KI-Beratung",
-      "summary": "Herausfinden, wo KI deinem Vorhaben sinnvoll helfen kann.",
-      "description": "Wir besprechen geeignete Anwendungsfälle, vorhandene Daten und organisatorische Voraussetzungen. Gemeinsam bewerten wir Nutzen, Aufwand und Grenzen und skizzieren einen pragmatischen Einstieg."
+      "summary": "KI im Unternehmen und im Entwicklungsprozess sinnvoll einsetzen.",
+      "description": "Wir prüfen geeignete Aufgaben und bewerten Nutzen, Aufwand und Grenzen — im Unternehmensalltag ebenso wie bei Entwicklung, Tests und Reviews. Datenschutz, Ergebnisqualität und menschliche Verantwortung gehören von Anfang an dazu."
     },
     {
       "id": "architecture-review",
@@ -111,12 +117,6 @@
       "title": "Konzept-Review",
       "summary": "Ideen hinterfragen und Konzepte vor der Umsetzung schärfen.",
       "description": "Wir prüfen Ziele, Zielgruppen, Annahmen und geplante Abläufe. So werden offene Fragen, Widersprüche und unnötige Komplexität sichtbar — als Grundlage für ein verständliches, umsetzbares Konzept."
-    },
-    {
-      "id": "consulting",
-      "title": "Beratung & Entwicklung",
-      "summary": "Ein Anliegen verstehen, passende Menschen zusammenbringen und eine hilfreiche Lösung umsetzen.",
-      "description": "Von der Orientierung und technischen Beratung bis zur gezielten Entwicklung: Wir richten die Arbeit an den Bedürfnissen deiner Organisation aus."
     },
     {
       "id": "feasibility",
@@ -166,7 +166,7 @@
   "serviceFAQs": [
     {
       "question": "Für wen ist die technische Unterstützung gedacht?",
-      "answer": "Here to Help richtet sich insbesondere an kleinere Organisationen und Initiativen mit sozialen und menschlichen Anliegen, denen eigene Entwicklungsressourcen fehlen. Wir verbinden das Anliegen mit passendem Fachwissen und prüfen gemeinsam, welche Unterstützung sinnvoll ist."
+      "answer": "Unsere Beratungsmandate richten sich an Unternehmen und Organisationen, die Software sinnvoll entwickeln, bestehende Lösungen verbessern oder KI gezielt einsetzen möchten. In einem eigenen Bereich verfolgen wir zudem die Vision, kleineren sozialen Organisationen technische Unterstützung und Vernetzung zugänglich zu machen."
     },
     {
       "question": "Wie beginnt ein Projekt mit kleinem Budget?",
@@ -180,5 +180,18 @@
       "question": "Kann ich an eigenen Projekten mitwirken?",
       "answer": "Ja, unsere eigenen Projekte laden zur beratenden und entwickelnden Mitarbeit ein. Auch Gestaltung, Fachwissen und Erfahrungen aus dem Alltag können beitragen. Freiwillige Mitarbeit wird ausdrücklich vereinbart und ist keine Mitgliedschaftspflicht. Die Projektseiten zeigen den jeweiligen Stand und offene Fragen."
     }
-  ]
+  ],
+  "consultingExample": {
+    "eyebrow": "WARUM PROBLEMVERSTÄNDNIS ZÄHLT",
+    "title": "Schneller entwickelt. Aber auch das Richtige?",
+    "intro": "Eine App oder Website lässt sich heute schneller entwickeln als je zuvor. KI kann den Weg von der Idee zur funktionierenden Anwendung erheblich beschleunigen. Doch eine entscheidende Frage beantwortet sie nicht von selbst: Welches Problem soll diese Anwendung eigentlich lösen?",
+    "label": "Ein hypothetisches Beispiel",
+    "scenario": "Ein Unternehmen möchte interne Anfragen einfacher bearbeiten. Eine neue App soll E-Mails und Tabellen ablösen. Sie sieht gut aus und ist schnell entwickelt. Trotzdem entstehen Rückfragen, Mitarbeitende führen ihre bisherigen Listen weiter und Informationen müssen nun an mehreren Orten gepflegt werden.",
+    "cause": "Vielleicht fehlte bisher gar keine Software. Vielleicht war unklar, wer eine Anfrage übernimmt, welche Angaben gebraucht werden und wer entscheiden darf. Die neue App hat diese Unklarheit lediglich in einen digitalen Ablauf übersetzt.",
+    "acceptance": "Wenn Menschen eine Anwendung nur widerwillig nutzen, lohnt sich ein genauer Blick. Zusätzlicher Aufwand, unpassende Abläufe, mangelnde Einführung oder ein unklarer Bedarf können die Akzeptanz erschweren.",
+    "approachTitle": "Hier setzt unsere Beratung an.",
+    "approach": "Wir klären mit den beteiligten Menschen, was heute schwierig ist, welche Ursachen dahinterstehen und woran eine Verbesserung erkennbar wäre. Danach prüfen wir den sinnvollen nächsten Schritt: Abläufe vereinfachen, vorhandene Werkzeuge besser nutzen, gezielt Software entwickeln oder KI einsetzen.",
+    "result": "So bekommt die Umsetzung eine klare Grundlage — und ihr Erfolg lässt sich am tatsächlichen Nutzen messen.",
+    "action": "Mehr über unsere Beratung"
+  }
 }

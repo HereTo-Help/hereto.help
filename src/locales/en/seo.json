@@ -1,12 +1,12 @@
 {
   "pages": {
     "/": {
-      "title": "Technology for social initiatives in Switzerland",
-      "description": "Here to Help connects people and expertise: consulting, AI and development for smaller organisations with social aims. Explore our projects and ways to contribute."
+      "title": "Software consulting and practical AI adoption",
+      "description": "Consulting for businesses and organisations: understand problems, develop useful software and adopt AI effectively. Explore our social vision too."
     },
     "/leistungen": {
-      "title": "AI consulting, prototyping and development",
-      "description": "Technical support for smaller organisations: rapid prototyping, AI consulting, architecture reviews and development. Understand the need, clarify the budget and create practical value."
+      "title": "Software development and AI consulting",
+      "description": "Understand problems, assess technical options and implement useful solutions: software consulting, AI in business and development, prototyping and reviews."
     },
     "/projekte": {
       "title": "Our projects and project ideas",

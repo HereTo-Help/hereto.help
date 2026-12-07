@@ -80,7 +80,7 @@ Every public page is pre-rendered at build time in German and English. German us
 
 Before public launch:
 
-- Add Family Butler's verified product URL. Its core calendar and childcare module are described; the shared parenting module is labelled as being in beta testing. Recruitment targets beta testers, developers and Apple TV developers.
+- Add Family Butler's product URL when access is ready to be promoted. The current core is scheduling, parenting time with holidays and handovers, and a childcare calendar. The project initiator confirms daily personal use of this area; this is not a claim of broad market readiness. Shared parenting remains in beta. Additional everyday modules such as tasks, shopping lists and study planning are early alpha versions with open scope, shown separately via the optional `development` content block. Recruitment prioritises interested businesses, sponsors and co-developers; a wider beta phase and commercial availability are intended to follow, without fixed dates or prices.
 - Add the responsible operator, verified contact details, hosting privacy information and any required legal notice.
 - Confirm legal form and financial support terms; the website accepts no payments and claims no tax deductibility.
 - Keep Meet for Real and Safe Steps labelled as project ideas until their actual availability changes.
@@ -94,7 +94,13 @@ The original PDF is preserved unchanged.
 
 ## Current positioning
 
-The website also incorporates the founder’s clarified mission: connect the right people and expertise, and make practical technology support accessible to smaller organisations working on social and human causes. Own projects invite advisory and development contributions. Commissioned services are presented separately: rapid prototyping, AI consulting, architecture reviews, concept reviews, advice and development, feasibility assessments, optimisation and security testing of existing solutions. Service IDs and enquiry topics remain stable across languages.
+The home and services pages lead with consulting engagements for businesses and organisations: understand the underlying problem, clarify technical decisions, develop useful software and adopt AI in business operations and the software development process. Software consulting appears first in the service catalogue. A shared `ConsultingExample` presents a short introduction on Home and a full, explicitly hypothetical internal-request app example on Services; its bilingual copy lives in `site.json` under `consultingExample`.
+
+The social vision has a separate Home section after the consulting offer and working approach. It describes the intended connection between volunteer technology specialists and social initiatives, including support to get started, without promising a working matching platform, funding or volunteer availability. The existing English trailer accompanies this vision. Consulting revenue is described as a possible foundation for fairly paid work and future social initiatives within the proposed association’s purpose and funding restrictions. Own projects continue to invite advisory and development contributions. Service IDs and enquiry topics remain stable across languages.
+
+Confirmed Family Butler status comes from the project owner’s clarification on 2026-12-07. No screenshots, names or family records from the app are included in the website. The public project summary, detail notice and project-list notice distinguish the daily-use core, shared parenting beta and alpha extensions in both languages. The owner supplied the personal origin story after separation, including the concern about organising life with the children, their experience as a software architect, product owner and developer, daily use, and the invitation to develop around real needs. The owner also supplied AI-planning examples: holiday PDFs, rehearsal schedules from photos, and family meals or visits described in natural language. Optional `background` and `planning` blocks present these alongside continued access to traditional dashboards and forms. Office calendar synchronisation is a lower priority, not advertised as an existing integration. The AI examples are owner-confirmed descriptions, not the result of an independent end-to-end test. No blanket reliability or error-free automation claim is made.
+
+Future aggregate traffic measurement is planned in `docs/discoverability.md`; no analytics has been activated.
 
 The Digital Media & Parenting project is an unpublished guideline initiative for parents of children using digital media. Its bilingual copy describes the intended scope and invites participation without presenting draft guidance as published recommendations.
 

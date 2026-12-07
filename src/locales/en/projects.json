@@ -4,14 +4,14 @@
     "image": "family",
     "name": "Family Butler",
     "category": "Family life",
-    "status": "Calendar & modules · Shared parenting in beta",
+    "status": "Scheduling in daily use · Shared parenting in beta",
     "stage": "existing",
     "theme": "sage",
     "headline": "More clarity. More togetherness.",
-    "summary": "Organise family life together with a core calendar, childcare and a shared parenting module currently in beta testing.",
+    "summary": "Scheduling and care planning for families and separated parents: holidays, handovers, a childcare calendar and AI-assisted planning. Other everyday modules are early alpha versions.",
     "title": "A clearer view of family life.",
-    "description": "Family Butler combines core calendar functionality with a childcare module and a shared parenting module. The shared parenting module is currently in beta testing. Together, we are developing practical support for everyday family life.",
-    "notice": "The shared parenting module is currently in beta testing. We are looking for beta testers, developers and Apple TV developers.",
+    "description": "Family Butler combines a family schedule with parenting time, holiday planning and child handover times for families and separated parents. A childcare calendar completes the overview. The AI assistant supports planning from descriptions, PDFs and photos, while dashboards and forms remain available. The project initiator already uses the scheduling and care-planning area daily.",
+    "notice": "The project initiator uses scheduling and care planning daily. Shared parenting is in beta. Additional everyday modules such as tasks, shopping lists and study planning are early alpha versions with their scope still open.",
     "url": "",
     "goals": [
       "Simplify the organisation of family life",
@@ -20,38 +20,78 @@
     ],
     "features": [
       {
-        "title": "Core calendar",
-        "text": "Calendar functionality is at the heart of Family Butler, supporting shared schedule organisation."
+        "title": "Shared family schedule",
+        "text": "See family appointments in one place and filter them by family member. Scheduling is the app’s current focus."
       },
       {
-        "title": "Childcare module",
-        "text": "A dedicated module supports the organisation of childcare."
+        "title": "Parenting time, holidays & handovers",
+        "text": "Plan regular care arrangements, holidays and exceptions, including child handover times. Shared parenting is in beta."
       },
       {
-        "title": "Shared parenting module",
-        "text": "Support for shared parenting. This module is currently in beta testing."
+        "title": "Childcare calendar",
+        "text": "See when grandparents, other carers or external services are looking after the children."
       }
     ],
     "recruitment": {
-      "title": "Help us improve Family Butler.",
-      "text": "Test the shared parenting module or contribute your development experience. We are looking for support in these three areas:",
+      "title": "Help develop the core already in use.",
+      "text": "We are currently looking for interested businesses, sponsors and co-developers to support focused development. A supported beta phase with more families and separated parents is intended to follow. Commercial availability is planned for later; pricing and a launch date have not been set.",
       "roles": [
         {
-          "id": "beta-testing",
-          "title": "Beta testers",
-          "text": "Try the shared parenting module and share your experiences and feedback."
+          "id": "sponsorship",
+          "title": "Businesses & sponsors",
+          "text": "Talk to us about supporting the development of scheduling and care planning. The scope and terms will be discussed together."
         },
         {
           "id": "development",
-          "title": "Developers",
-          "text": "Contribute to the ongoing development of Family Butler."
+          "title": "Co-developers",
+          "text": "Help improve the core already in use. Tasks, time commitments and participation terms will be clarified before work starts."
         },
         {
           "id": "apple-tv",
-          "title": "Apple TV developers",
-          "text": "Bring your experience developing for Apple TV."
+          "title": "Apple TV development",
+          "text": "Have experience with Apple TV? Talk to us about a possible contribution; scope and implementation remain to be clarified."
+        },
+        {
+          "id": "beta-testing",
+          "title": "Later: beta testers",
+          "text": "We would like to involve families and separated parents in a later supported beta phase. You can express interest; a start date has not been set."
         }
       ]
+    },
+    "development": {
+      "title": "Other modules: early alpha versions",
+      "text": "Tasks, shopping lists, study planning and other everyday modules are only at an early alpha stage. Their scope and further development remain open. The current focus remains on scheduling and care planning with AI support."
+    },
+    "background": {
+      "title": "Why I created Family Butler.",
+      "paragraphs": [
+        "Immediately after my separation, my biggest worry was organising everyday life with the children and making sure I did not forget anything. Appointments, childcare, holidays, handovers — I had no idea how I would manage this enormous task alongside everything else.",
+        "I tried many different tools. In the end, I kept coming back to Google or Outlook calendars, Excel spreadsheets and emails. I was missing one place that brought together the things I needed for our family life.",
+        "My experience as a software architect, product owner and software developer, together with AI, enabled me to tackle the problem myself. A first solution to my own needs and worries emerged very quickly. It grew into Family Butler — an app I now use every day.",
+        "Today, the focus is on parenting time with holiday planning and handovers, the childcare calendar and AI-assisted planning. Even my original wish to synchronise appointments with my office calendar has become much less of a priority.",
+        "I would like to offer Family Butler to other parents facing similar challenges, or simply curious about it. Many features are still missing. I deliberately wait for a real need to emerge before developing them further. I want to understand what matters in your everyday life and what support would actually help.",
+        "So get in touch, share your experiences and join in. Whether you are a parent, a developer or a business that would like to help — let’s grow Family Butler together."
+      ]
+    },
+    "planning": {
+      "title": "Tell Family Butler what you would like to plan.",
+      "intro": "In everyday family life, information rarely arrives as a ready-made calendar entry. Family Butler helps turn documents, photos and descriptions into a usable plan. It builds on a data model shaped by daily use. The AI agent uses specialised skills and tools, and support through the agent is considered from the start when new features are developed.",
+      "examples": [
+        {
+          "title": "A holiday plan from a PDF",
+          "text": "Send Family Butler a PDF containing school holidays, bridge days and other days off. It creates the holiday plan with entries in the calendar."
+        },
+        {
+          "title": "Rehearsal dates from a photo",
+          "text": "Take a photo of the rehearsal schedule for your daughter’s band performance and send it to the Butler. It creates the individual calendar entries from it."
+        },
+        {
+          "title": "Plan family meals and visits",
+          "text": "Describe the family meal or get-together with friends you would like to organise. The Butler supports planning and creating the relevant appointments."
+        }
+      ],
+      "manualTitle": "Direct interaction remains available.",
+      "manualText": "All dashboards and forms remain available in their traditional form. You can enter, check and edit appointments and plans yourself. AI support provides an additional way to work."
     }
   },
   {

@@ -31,11 +31,19 @@ export function getPageMetadata(path: string, language: Language) {
         ? 'Diese Seite gibt es nicht.'
         : 'This page does not exist.');
   const url = siteOrigin + localizedPath(path, language);
-  const imageFile = project
-    ? getImage(project.image, language).file
-    : 'collaboration';
-  const image = siteOrigin + '/images/social/' + imageFile + '.jpg';
-  const imageAlt = getImage(project?.image || 'collaboration', language).alt;
+  const pageImages: Record<string, string> = {
+    '/ueber-uns': 'support',
+    '/arbeitsweise': 'reference-communications',
+    '/mitwirken': 'connection',
+    '/referenzen': 'reference-sailing',
+    '/projekte': 'family',
+  };
+  const photo = getImage(
+    project?.image || pageImages[path] || 'collaboration',
+    language,
+  );
+  const image = siteOrigin + '/images/social/' + photo.file + '.jpg';
+  const imageAlt = photo.alt;
   const alternates = ['de', 'en'].map((lang) => ({
     language: lang === 'de' ? 'de-CH' : 'en',
     url: siteOrigin + localizedPath(path, lang as Language),

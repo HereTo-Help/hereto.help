@@ -1,12 +1,12 @@
 {
   "pages": {
     "/": {
-      "title": "Technologie für soziale Vorhaben in der Schweiz",
-      "description": "Here to Help verbindet Menschen und Fachwissen: Beratung, KI und Entwicklung für kleinere Organisationen mit sozialen Anliegen. Eigene Projekte entdecken und mitwirken."
+      "title": "Softwareberatung und sinnvoller KI-Einsatz",
+      "description": "Beratung für Unternehmen und Organisationen: Probleme verstehen, Software gezielt entwickeln und KI sinnvoll einsetzen. Entdecke auch unsere soziale Vision."
     },
     "/leistungen": {
-      "title": "KI-Beratung, Prototyping und Entwicklung",
-      "description": "Technische Unterstützung für kleinere Organisationen: Rapid Prototyping, KI-Beratung, Architektur-Reviews und Entwicklung. Anliegen verstehen, Budget klären, Nutzen schaffen."
+      "title": "Beratung für Softwareentwicklung und KI",
+      "description": "Problemverständnis, technische Orientierung und gezielte Umsetzung: Softwareberatung, KI im Unternehmen und Entwicklungsprozess, Prototyping und Reviews."
     },
     "/projekte": {
       "title": "Eigene Projekte und Projektideen",
