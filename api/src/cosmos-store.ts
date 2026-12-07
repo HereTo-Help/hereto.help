@@ -51,11 +51,9 @@ export class CosmosStore implements ConversationStore {
       if (Buffer.byteLength(JSON.stringify(body)) > 1_500_000)
         throw new ContactError(409, 'conversationLimit');
       try {
-        await this.container
-          .item(id, id)
-          .replace(body, {
-            accessCondition: { type: 'IfMatch', condition: response.etag },
-          });
+        await this.container.item(id, id).replace(body, {
+          accessCondition: { type: 'IfMatch', condition: response.etag },
+        });
         return next;
       } catch (error) {
         if (status(error) !== 412) throw error;
@@ -83,7 +81,17 @@ export class CosmosStore implements ConversationStore {
       try {
         const item = this.container.item(key, key);
         const response = await item.read<{ id: string; count: number }>();
-        if (!response.resource) throw new Error('missing-counter');
+        // Item.read() returns an empty resource for a missing item instead of
+        // throwing 404. New visitors have no quota counter yet.
+        if (!response.resource) {
+          await this.container.items.create({
+            id: key,
+            kind: 'quota',
+            count: 1,
+            ttl: 172800,
+          });
+          return true;
+        }
         if (response.resource.count >= limit) return false;
         await item.replace(
           {
@@ -96,19 +104,8 @@ export class CosmosStore implements ConversationStore {
         );
         return true;
       } catch (error) {
-        if (status(error) === 404) {
-          try {
-            await this.container.items.create({
-              id: key,
-              kind: 'quota',
-              count: 1,
-              ttl: 172800,
-            });
-            return true;
-          } catch (createError) {
-            if (status(createError) !== 409) throw createError;
-          }
-        } else if (status(error) !== 412) throw error;
+        // Another instance may create or update this counter first.
+        if (![409, 412].includes(status(error) || 0)) throw error;
       }
     }
     return false;
