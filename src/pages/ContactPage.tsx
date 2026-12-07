@@ -12,10 +12,8 @@ import { PageIntro } from '../components/SharedSections';
 import { SiteLink } from '../components/SiteLink';
 import { getSiteContent } from '../services/content';
 import { useContactChat } from '../hooks/useContactChat';
-import {
-  ContactSendStatus,
-  type ContactStatusTone,
-} from '../components/ContactSendStatus';
+import { ContactSendStatus } from '../components/ContactSendStatus';
+import { ContactThinkingIndicator } from '../components/ContactThinkingIndicator';
 
 export function ContactPage({ initialTopic }: { initialTopic: string }) {
   const { i18n } = useTranslation();
@@ -80,26 +78,6 @@ export function ContactPage({ initialTopic }: { initialTopic: string }) {
     chat.session?.outbox.some((operation) => operation.kind === 'submit'),
   );
   const composerLocked = !chat.view;
-  const messageTone: ContactStatusTone = chat.error
-    ? 'error'
-    : pending.length
-      ? 'pending'
-      : chat.view?.agentUnavailable
-        ? 'pending'
-        : chat.view?.processing || !chat.view
-          ? 'processing'
-          : 'success';
-  const messageStatus = chat.error
-    ? copy.statusError
-    : pending.length
-      ? copy.pending
-      : chat.view?.agentUnavailable
-        ? copy.agentUnavailable
-        : chat.view?.processing
-          ? copy.thinking
-          : chat.view
-            ? copy.saved
-            : copy.starting;
 
   async function resetChat() {
     await chat.forget();
@@ -199,13 +177,6 @@ export function ContactPage({ initialTopic }: { initialTopic: string }) {
                           { hour: '2-digit', minute: '2-digit' },
                         )}
                       </time>
-                      {message.role === 'user' && (
-                        <ContactSendStatus
-                          tone="success"
-                          text={copy.messageSaved}
-                          compact
-                        />
-                      )}
                     </div>
                   </article>
                 ))}
@@ -224,9 +195,16 @@ export function ContactPage({ initialTopic }: { initialTopic: string }) {
                   </article>
                 ))}
               </div>
-              <div className="chat-status" role="status">
-                <ContactSendStatus tone={messageTone} text={messageStatus} />
-              </div>
+              {chat.view?.agentUnavailable ? (
+                <div className="chat-status" role="status">
+                  <ContactSendStatus
+                    tone="pending"
+                    text={copy.agentUnavailable}
+                  />
+                </div>
+              ) : chat.view?.processing ? (
+                <ContactThinkingIndicator label={copy.thinking} />
+              ) : null}
               {chat.view?.lead && (
                 <section
                   className="chat-request-status"
@@ -251,25 +229,6 @@ export function ContactPage({ initialTopic }: { initialTopic: string }) {
                             : copy.captured}
                       </strong>
                     </div>
-                  </div>
-                  <div className="chat-request-meta">
-                    <small>
-                      {copy.reference}: {chat.view.lead.id}
-                    </small>
-                    <ContactSendStatus
-                      tone={
-                        chat.view.lead.delivery === 'accepted' &&
-                        !pending.length
-                          ? 'success'
-                          : 'pending'
-                      }
-                      text={
-                        chat.view.lead.delivery === 'accepted' &&
-                        !pending.length
-                          ? copy.deliveryAccepted
-                          : copy.deliveryQueued
-                      }
-                    />
                   </div>
                 </section>
               )}
