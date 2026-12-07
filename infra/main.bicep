@@ -184,7 +184,7 @@ resource functionApp 'Microsoft.Web/sites@2024-04-01' = {
         { name: 'COSMOS_CONTAINER', value: containerName }
         { name: 'CONTACT_ALLOWED_ORIGINS', value: join(allowedOrigins, ',') }
         { name: 'CONTACT_RECIPIENT', value: recipientEmail }
-        { name: 'CONTACT_ENABLED', value: string(contactEnabled) }
+        { name: 'CONTACT_ENABLED', value: contactEnabled ? 'true' : 'false' }
         { name: 'CONTACT_RATE_SECRET', value: contactRateSecret }
         { name: 'OPENAI_API_KEY', value: openAiApiKey }
         { name: 'OPENAI_MODEL', value: openAiModel }

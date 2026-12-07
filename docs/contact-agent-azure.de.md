@@ -4,6 +4,12 @@ Die statische Website bleibt auf GitHub Pages. Eine separate Azure Function App 
 
 Diese Anleitung und `infra/main.bicep` legen selbst keine Ressourcen an. Die Befehle unter «Bereitstellen» führen dagegen ein echtes, potenziell kostenpflichtiges Deployment aus.
 
+## Bestätigter Bereitstellungsstand
+
+Am 7. Dezember 2026 wurde die Infrastruktur auf ausdrücklichen Auftrag in der privaten Subscription des Projektverantwortlichen in `rg-cus-heretohelp-website-001` bereitgestellt. Azure meldete das Deployment `contact-infrastructure` als erfolgreich. Verwendet werden Flex Consumption in Switzerland North mit Node.js 24, 512 MB, maximal einer Instanz und ohne Always Ready sowie Cosmos DB Free Tier mit 400 RU/s. Lokale Cosmos-Kontoschlüssel sind deaktiviert; der Datenzugriff erfolgt über Managed Identity beziehungsweise die Operatorrolle.
+
+Das ist ein bestätigtes Infrastruktur-Deployment, noch keine Freigabe des Kontaktchats. Anwendungscode und OpenAI-Schlüssel wurden dabei nicht bereitgestellt, keine echten KI-Aufrufe oder E-Mails ausgelöst. `CONTACT_ENABLED` bleibt `false`. Die Schritte zur Anwendung und zum kontrollierten Funktionstest unten stehen noch aus.
+
 ## Enthaltene Infrastruktur
 
 | Ressource                                                    | Aufgabe                                                        | Voreinstellung                                                              |
