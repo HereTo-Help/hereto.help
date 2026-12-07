@@ -42,8 +42,8 @@ const agent: ContactAgent = {
       },
       reply: complete
         ? de
-          ? 'Danke! Du kannst die Anfrage jetzt abschicken oder weitererzählen. Welches konkrete Problem möchtest du lösen?'
-          : 'Thank you! You can submit now or keep talking. What specific problem would you like to solve?'
+          ? 'Danke! Ergänze weitere Details bitte vor dem Abschicken; danach ist das Gespräch geschlossen. Welches konkrete Problem möchtest du lösen?'
+          : 'Thank you! Please add further details before submitting; submission closes this conversation. What specific problem would you like to solve?'
         : !(doc.profile.intent || intent)
           ? de
             ? 'Was möchtest du mit Here to Help besprechen?'
